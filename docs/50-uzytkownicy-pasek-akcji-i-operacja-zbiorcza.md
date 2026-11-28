@@ -263,6 +263,24 @@ Użytkownik dodał `<env name="APP_LOCALE" value="pl"/>` do sekcji `<php>` w `ph
 
 Użytkownik ponownie uruchomił lokalnie trzy wskazane metody przez filtr nazw. Wynik: 3 testy zaliczone, 20 asercji, 15,38 s. Wynik CI po zmianie języka oraz ponowny pełny zestaw pozostają do potwierdzenia; lokalny sukces nie zastępuje weryfikacji w środowisku, w którym wystąpił problem.
 
+## Pełny zestaw CI po ustaleniu języka — 28.11.2026
+
+Użytkownik opublikował commit `254240c` i ponowił workflow. Asystent sprawdził GitHub API i log [uruchomienia #4](https://github.com/SebMagacy/sportowiada/actions/runs/46184164798): `success`, 200 testów zaliczonych, 1208 asercji, 2 pominięte, czas PHPUnit 23,64 s. Cały workflow trwał około 50 s. Lokalne `main` i `origin/main` wskazywały ten sam commit podczas kontroli.
+
+Trzy wcześniejsze niepowodzenia nie wystąpiły po ustawieniu domyślnego języka testów. Dwa przypadki wymagające izolowanej bazy MySQL pozostają poza próbą SQLite. Historyczny pełny przebieg lokalny trwał 1046,58 s, miał 200 zaliczonych i 1207 asercji; porównanie wskazuje znaczące przyspieszenie, ale dotyczy różnych środowisk i rewizji (test akcji tworzenia ma teraz dodatkową asercję). Nie jest to pomiar wpływu samego systemu operacyjnego.
+
+Zaliczenie istniejącego zestawu nie oznacza pokrycia nowych gałęzi tworzenia konta, błędu wysyłki ani ukończenia #19. Nadal potrzebne są właściwe testy nowego przepływu i pozostałe uzgodnione zmiany.
+
+## Nowe testy tworzenia użytkownika — 28.11.2026
+
+Na wyraźne zlecenie użytkownika asystent wygenerował przez Artisan i przygotował `tests/Feature/FilamentCreateUserTest.php`. Testy obejmują zapis profilu, pełnej nazwy, autorów i roli `user`, skrót hasła technicznego, prawidłowy token i adres formularza, komunikat sukcesu w PL/EN, wysyłkę po zatwierdzeniu transakcji oraz jej brak po wycofaniu. Sprawdzają również zachowanie konta i ostrzeżenie po błędzie transportu, wymagane pola, format i długość danych, zajęty e-mail, odmowę dostępu gościowi i kontom bez uprawnień oraz opuszczenie wypełnionego formularza bez zapisu.
+
+Testy używają `LazilyRefreshDatabase`, istniejącej fabryki i pomocnika administratora, testowej bazy SQLite w pamięci oraz atrap powiadomień. Błąd transportu jest symulowany na granicy wysyłki; wyjątek jest sprawdzany przez `Exceptions::fake()`. Nie wysyłają rzeczywistych wiadomości i nie korzystają z danych lokalnej bazy użytkowej. Kontrola kolejności transakcji uwzględnia zewnętrzną transakcję izolującą test Laravel.
+
+Pierwsze lokalne uruchomienie nowego pliku obejmowało 15 przypadków: 13 zaliczonych i 2 błędy, 121 asercji, 120,693 s. Błędy wynikały z niepoprawnego typu argumentu listenerów w testach transakcji: Filament emituje nazwę zdarzenia i argumenty, w tym rekord `User`, zamiast przekazywać obiekt `RecordCreated`. Asystent poprawił oba listenery i ponownie wykonał tylko dwa zmienione testy: 2 zaliczone, 14 asercji, 21,173 s. Wszystkie 15 przypadków uzyskało zatem wynik zaliczony w tych dwóch przebiegach; nie raportujemy ich jako jednego pełnego uruchomienia poprawionego pliku.
+
+Końcowe Pint i PHPStan przeszły; `git diff --check` nie zgłosił błędów śledzonych zmian. Nie zmieniano kodu aplikacji ani workflow. Nowy plik i aktualizacja dokumentacji pozostają lokalne, bez commita i pushu. Istniejący pełny workflow obejmie nowy plik po jego publikacji i ręcznym uruchomieniu. Wynik CI nowych przypadków pozostaje do uzyskania.
+
 Użytkownik uzgodnił, że dokumentacja techniczna będzie materiałem źródłowym do przyszłej pracy inżynierskiej, z rozróżnieniem mechanizmów frameworków i własnej implementacji. Laravel dostarcza system powiadomień, transport poczty i broker tokenów; Filament formularze i przebieg tworzenia rekordu. Własne rozwiązanie obejmuje reguły tworzenia konta, rolę, autorów, moment wysyłki po transakcji, obsługę niepowodzenia i treść pierwszego ustawienia hasła. Nie rozpoczęto osobnego dokumentu pracy inżynierskiej.
 
 ## Potwierdzony krok przygotowawczy
