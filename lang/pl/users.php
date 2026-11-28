@@ -3,9 +3,14 @@
 return [
 
     'create_title' => 'Dodaj użytkownika',
-
+    'first_name' => 'Imię',
+    'last_name' => 'Nazwisko',
+    'email' => 'E-mail',
     'empty' => [
         'heading' => 'Brak użytkowników do wyświetlenia.',
         'description' => 'Tutaj pojawią się użytkownicy. Osoby z odpowiednimi uprawnieniami mogą przypisywać im role określające dostęp do funkcji panelu.',
     ],
+    'created' => 'Konto użytkownika zostało utworzone.',
+    'password_link_sent' => 'Wysłano link do ustawienia hasła.',
+    'password_link_failed' => 'Nie udało się wysłać linku do ustawienia hasła. Użytkownik może skorzystać z funkcji „Nie pamiętasz hasła”.',
 ];

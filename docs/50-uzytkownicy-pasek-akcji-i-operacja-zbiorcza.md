@@ -103,6 +103,128 @@ Przegląd istniejącego `FilamentUserTest` wykazał historyczne oczekiwanie `ass
 
 Zachowano lokalny dopisek rozdziału 45 dotyczący #34 i #51. Użytkownik poinformował o wcześniejszym usunięciu `test.txt`; status Git nie wykazuje zmiany tego pliku i nie jest on objęty zapisem etapu.
 
+## Uzgodnienie rozszerzenia danych użytkownika — 27.11.2026
+
+Użytkownik zatwierdził rozdzielenie imienia i nazwiska oraz dodanie autorów utworzenia i ostatniej zmiany. Po porównaniu z odczytaną strukturą lokalnej bazy Joomla zaakceptował także kierunek dodania blokady konta i daty ostatniego logowania. Planowane pola to `first_name`, `last_name`, `created_by`, `updated_by`, `is_blocked` i `last_login_at`. Pola autorów mają dopuszczać brak wartości; nie należy przypisywać istniejącym danym domniemanego autorstwa. Daty `created_at` i `updated_at` oraz `id` już istnieją.
+
+Użytkownik zezwolił na usunięcie przykładowych kont, łącznie z administratorem, i odtworzenie administratora. Nie wykonano usunięcia. Przegląd migracji wykazał, że `leagues.owner_id` wskazuje `users` z `restrictOnDelete()`: przed usuwaniem kont trzeba rozwiązać powiązanie właściciela, zachowując ligi. Nie ma zgody na usuwanie danych sportowych ani całej bazy.
+
+Obecne `name` wykorzystują lista, rejestracja, fabryka i seeder użytkowników. Rozdzielenie pól wymaga dostosowania tych miejsc; nie wystarczy zmiana samego formularza. Mechanizm blokady musi obejmować logowanie do witryny, ponieważ własne `Login::isUserAllowedToAccessPanel()` obecnie zwraca `true`. Sama zmiana `canAccessPanel()` nie zapewni blokady logowania. Na tym etapie wykonano przegląd kodu i zapisano ustalenia, bez zmian w schemacie bazy i kodzie aplikacji.
+
+Użytkownik wykonał `php artisan db:table users` i przekazał strukturę tabeli `sportowiada.users`: osiem kolumn (`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`), klucz główny `id` i unikalny indeks `users_email_unique`. Silnik to InnoDB, porównywanie `utf8mb4_unicode_ci`. Odczyt potwierdził brak planowanych nowych pól. Nie zmienił danych ani schematu.
+
+Użytkownik następnie wykonał `php artisan make:migration add_profile_and_audit_fields_to_users_table --table=users --no-interaction`. Artisan potwierdził utworzenie pliku `database/migrations/2026_11_27_152402_add_profile_and_audit_fields_to_users_table.php`. Jest to szkielet migracji; samo wygenerowanie pliku nie zmieniło struktury ani danych bazy.
+
+## Przygotowana migracja pól użytkownika — 27.11.2026
+
+Użytkownik uzupełnił obie metody migracji i potwierdził zapis. Asystent odczytał plik i potwierdził zgodność z proponowanym kodem. `up()` dodaje tekstowe `first_name` i `last_name`, dopuszczające brak wartości na czas przebudowy, dwa opcjonalne klucze obce `created_by` i `updated_by` do `users.id`, logiczne `is_blocked` z domyślnym `false` oraz opcjonalny znacznik czasu `last_login_at`.
+
+`nullOnDelete()` zeruje odnośnik do usuniętego autora, zachowując konto, którego dotyczył wpis. `down()` najpierw usuwa oba klucze obce, potem sześć nowych kolumn; cofnięcie usuwa również ich dane. Dotychczasowe `name` pozostaje bez zmian do dostosowania aplikacji.
+
+Przegląd kodu nie wykazał rozbieżności. `git diff --check` nie zgłosił problemów w śledzonych zmianach. Migracji jeszcze nie wykonano i nie potwierdzono nowego schematu bazy. Samo dodanie kolumn nie wdraża blokowania logowania, zapisu autorów ani daty logowania — te zachowania wymagają kolejnych zmian.
+
+## Wykonanie migracji i kontrola struktury — 27.11.2026
+
+Użytkownik potwierdził wykonanie migracji, a następnie przekazał wynik `php artisan db:table users`. Tabela ma 14 kolumn, w tym wszystkie sześć nowych pól. `first_name`, `last_name`, `created_by`, `updated_by` i `last_login_at` dopuszczają `NULL`, a `is_blocked` ma wartość domyślną `0`. Indeksy i klucze obce `users_created_by_foreign` oraz `users_updated_by_foreign` wskazują `users.id`, z regułą `no action / set null`.
+
+Wynik użytkownika potwierdza zmianę schematu lokalnej bazy MySQL. Nie oznacza sprawdzenia zapisu nowych danych, blokady konta ani automatycznego rejestrowania autorów i logowania. Dotychczasowa kolumna `name` pozostaje obecna; nie usuwano kont.
+
+## Model: zapis imienia i nazwiska oraz rzutowania — 27.11.2026
+
+Użytkownik potwierdził uzupełnienie modelu `app/Models/User.php`. Do atrybutu `Fillable` dodano `first_name` i `last_name`, zachowując `name`, `email` i `password`. Pozwala to zapisywać nowe pola przez masowe przypisanie w `create()` i `update()`. Pola autorów, blokady i daty logowania pozostają poza tą listą, do ustawiania przez kontrolowaną logikę aplikacji.
+
+W `casts()` dodano `is_blocked` jako `boolean` oraz `last_login_at` jako `datetime`. Pierwsze rzutowanie zamienia wartość bazową na logiczną, drugie udostępnia datę jako obiekt. Asystent sprawdził zapis w modelu. Nie wdrożono jeszcze blokady logowania ani automatycznego zapisywania daty i autorów; nie wykonywano testu zapisu nowych pól.
+
+## Model: relacje autorów — 27.11.2026
+
+Użytkownik dodał w `User.php` import `Illuminate\Database\Eloquent\Relations\BelongsTo` oraz metody `creator()` i `updater()`. Asystent odczytał plik i potwierdził zapis. Obie relacje wskazują model `User`, odpowiednio przez kolumny `created_by` i `updated_by`. Jawne nazwy kolumn zastępują domyślne nazewnictwo Eloquent. Typ zwracany `BelongsTo` i PHPDoc `BelongsTo<User, $this>` opisują relacje dla PHP i analizy statycznej.
+
+Odczyt `$user->creator` lub `$user->updater` pozwoli pobrać konto autora; brak odnośnika oznacza `null`. Same definicje relacji nie przypisują autorów ani nie zmieniają danych. W tym kroku potwierdzono zapis kodu, bez próby odczytu powiązania w aplikacji i bez testów automatycznych.
+
+## Etykiety pól formularza — 27.11.2026
+
+Użytkownik dodał na głównym poziomie `lang/pl/users.php` klucze `first_name` („Imię”), `last_name` („Nazwisko”) i `email` („E-mail”), a w `lang/en/users.php` odpowiednio „First name”, „Last name” i „Email”. Asystent potwierdził zapis obu plików. Klucze pozostają poza tablicą `empty`, obok `create_title`. Formularz będzie odwoływał się do nich przez `__('users.first_name')` i analogiczne wywołania. Sam zapis tłumaczeń nie dodaje pól formularza; ich wyświetlenie pozostaje kolejnym krokiem.
+
+## Pola formularza w UserResource — 27.11.2026
+
+Użytkownik dodał importy `TextInput` i `Schema` oraz metodę `form(Schema $schema): Schema` w `UserResource`. Asystent odczytał plik i potwierdził zapis trzech pól: `first_name`, `last_name` i `email`, z etykietami z tłumaczeń. Wszystkie pola mają `required()` i `maxLength(255)`; e-mail dodatkowo `email()` i `unique()`.
+
+`components()` określa zestaw i kolejność pól, `make()` nazwę pola, a `label()` tekst etykiety. Definicje walidacji wymagają niepustych wartości, ograniczają ich długość i sprawdzają format oraz unikalność e-maila.
+
+Po odświeżeniu strony użytkownik potwierdził działanie trzech pól w próbie ręcznej. Wynik dotyczy wyświetlania i możliwości wpisania danych, bez zapisu konta i bez potwierdzenia wszystkich reguł walidacji. Zapis konta nadal wymaga dalszej implementacji, w tym obsługi wymaganych obecnie `name` i `password`, roli oraz wysyłki linku. Nie wykonano testów automatycznych.
+
+## Przygotowanie pełnej nazwy przed utworzeniem — 27.11.2026
+
+Użytkownik dodał w `CreateUser` metodę `mutateFormDataBeforeCreate(array $data): array` z opisem typów tablic w PHPDoc. Asystent potwierdził zapis w pliku. Metoda ustawia `$data['name'] = trim($data['first_name'].' '.$data['last_name']);` i zwraca dane do dalszego tworzenia rekordu. Filament wywołuje ten etap po walidacji formularza, przed zapisem.
+
+To rozwiązanie przejściowe zachowuje zgodność z wymaganą kolumną `name` i dotychczasowymi miejscami jej użycia. Nie usuwa tej kolumny ani nie zmienia istniejących kont. Potwierdzono zapis kodu; nie wykonano jeszcze próby utworzenia konta. Hasło techniczne, autorzy, rola i wysyłka linku pozostają do przygotowania.
+
+## Losowe hasło techniczne — 27.11.2026
+
+Użytkownik dodał import `Illuminate\Support\Str` i przypisanie `$data['password'] = Str::password(64);` w `mutateFormDataBeforeCreate()`. Asystent sprawdził zapis. Funkcja generuje losową wartość o długości 64 znaków, a istniejące rzutowanie `password` na `hashed` w modelu odpowiada za zapis skrótu. Hasło techniczne nie jest przeznaczone do pokazywania lub wysyłania; użytkownik ma ustawić własne przez link. W tym kroku nie utworzono konta, nie wysłano wiadomości i nie wykonano testów automatycznych.
+
+## Przygotowanie zapisu konta, autorów i roli — 27.11.2026
+
+Użytkownik dodał do `CreateUser` importy `User`, fasady `Filament` i modelu `Role`, właściwość `protected ?bool $hasDatabaseTransactions = true;` oraz metodę `handleRecordCreation(array $data): User`. Asystent odczytał plik i potwierdził zapis.
+
+Metoda przygotowuje model przez `new User($data)`, przypisuje `created_by` i `updated_by` z `Filament::auth()->id()`, zapisuje konto przez `save()` i przypisuje rolę `user` dla guarda `web` przez `Role::findOrCreate()`, zgodnie z istniejącą rejestracją. Autorzy są ustawiani bezpośrednio, poza masowym przypisaniem danych formularza. Włączona transakcja Filamentu obejmuje zapis konta i przypisanie roli, aby błąd tej operacji nie pozostawiał konta bez roli.
+
+Potwierdzono implementację w pliku, ale nie wykonano jeszcze próby utworzenia konta ani testów automatycznych. Wysyłka linku nadal nie jest podłączona. `updated_by` jest na razie ustawiane tylko podczas tworzenia; automatyczne śledzenie późniejszych zmian pozostaje do wykonania.
+
+## Powrót do listy po utworzeniu — 27.11.2026
+
+Użytkownik dodał w `CreateUser` metodę `getRedirectUrl(): string`, zwracającą `$this->getResource()::getUrl('index')`. Asystent sprawdził zapis. Metoda wyznacza adres listy użytkowników po zakończonym tworzeniu, zgodnie ze wzorcem `CreateSeason`. Nie potwierdzono jeszcze przekierowania po rzeczywistym utworzeniu konta; próba pozostaje do wykonania po przygotowaniu wysyłki linku.
+
+## Uzgodnienie błędu wysyłki linku — 27.11.2026
+
+Użytkownik zatwierdził zachowanie: wysyłka linku do ustawienia hasła ma nastąpić po zatwierdzeniu zapisu konta i roli. Błąd wysyłki nie usuwa utworzonego konta; administrator ma otrzymać wyraźny komunikat o utworzeniu konta i niepowodzeniu wysyłki. Właściciel może skorzystać z istniejącego formularza odzyskiwania hasła. Należy wykorzystać obecny broker tokenów i adres formularza Filamentu. Jest to uzgodnienie przed implementacją, nie potwierdzenie wysłania wiadomości.
+
+Użytkownik dodał klucze `created`, `password_link_sent` i `password_link_failed` na głównym poziomie obu plików `lang/pl/users.php` i `lang/en/users.php`. Asystent potwierdził zapis. Tytuł informuje o utworzeniu konta, a treść ma odróżniać wynik wysyłki. Przegląd powiadomienia Filamentu wykazał `ShouldQueue`; dla uzgodnionego natychmiastowego komunikatu błędu potrzebna jest wysyłka synchroniczna, bez utożsamiania dodania do kolejki z wysłaniem.
+
+## Metoda wysyłająca link — 27.11.2026
+
+Użytkownik dodał do `CreateUser` metodę `sendPasswordSetupLink(User $user): bool` oraz potrzebne importy. Asystent sprawdził zapis. Metoda korzysta z brokera wskazanego przez `Filament::getAuthPasswordBroker()` i `sendResetLink()`. W callbacku tworzy powiadomienie `Filament\Auth\Notifications\ResetPassword`, ustawia adres przez `Filament::getResetPasswordUrl()` i wywołuje `notifyNow()`, aby wykonać próbę wysyłki synchronicznie.
+
+Status `Password::RESET_LINK_SENT` daje wynik `true`; inne statusy lub wyjątek dają `false`. Wyjątek jest przekazywany do `report()`. Parametr tokenu oznaczono `SensitiveParameter`. Powodzenie transportu nie potwierdza odebrania wiadomości. Metoda jest na tym etapie zdefiniowana, ale jeszcze niepodłączona do tworzenia; nie utworzono konta ani nie potwierdzono wysyłki.
+
+## Podłączenie wysyłki po transakcji — przegląd 28.11.2026
+
+Użytkownik potwierdził dodanie właściwości `$passwordLinkSent`, metody `afterCreate()` rejestrującej wysyłkę przez `DB::afterCommit()` oraz `getCreatedNotification()` wybierającej treść i kolor powiadomienia według wyniku. Asystent odczytał zapis: callback po zatwierdzeniu transakcji ustawia wynik wysyłki, a powiadomienie odróżnia sukces od ostrzeżenia, zachowując informację o utworzonym koncie.
+
+Przegląd wykazał brak importu `Filament\Notifications\Notification`, mimo użycia `Notification` w typie zwracanym i treści metody. Import `DB` jest obecny. Przed próbą utworzenia konta trzeba uzupełnić brakujący import; nie potwierdzono jeszcze działania całego przepływu. Powtórne „gotowe” dotyczy tego samego kroku, nie osobnej operacji.
+
+Użytkownik uzupełnił import `Filament\Notifications\Notification`; asystent potwierdził go w pliku 28.11.2026. Lokalny `.env` wskazuje `MAIL_MAILER=log`, więc planowana próba używa zapisu wiadomości do logu zamiast dostarczenia do skrzynki, o ile aktywna konfiguracja nie została wcześniej zbuforowana z innym ustawieniem. Nie odczytywano ani nie publikowano tokenów. Próba utworzenia konta pozostaje do wykonania przez użytkownika.
+
+## Pierwszy wynik tworzenia — 28.11.2026
+
+Użytkownik zgłosił wyświetlenie tytułu „Konto użytkownika zostało utworzone”, ale bez treści o powodzeniu lub błędzie wysyłki. Nie uznano wysyłki za potwierdzoną. Uruchomione przez użytkownika `queue:work --stop-when-empty` zakończyło się pustą kolejką; jest to zgodne z użyciem `notifyNow()` i nie dowodzi dostarczenia wiadomości.
+
+Asystent sprawdził aktualny `getCreatedNotification()` i tłumaczenia: metoda ustawia `body()` w obu gałęziach wyniku, a oba polskie klucze istnieją. Sprawdzony kod Filamentu serializuje i renderuje treść powiadomienia. Przyczyna braku widocznej treści pozostaje do ustalenia; nie wprowadzono obejścia ani nie potwierdzono roli i danych utworzonego konta.
+
+Użytkownik następnie doprecyzował, że informacja o wysłaniu linku jest widoczna. Potwierdza to zaobserwowanie komunikatu powodzenia; nie wprowadzano poprawki kodu powiadomienia. Wcześniejsze zgłoszenie braku treści nie stanowi potwierdzonej usterki. Otworzenie linku i ustawienie hasła dla nowego konta pozostają do sprawdzenia. Przy lokalnym transporcie `log` powodzenie nie oznacza dostarczenia do skrzynki e-mail.
+
+## Ręczna próba ustawienia hasła i dostępu nowego konta — 28.11.2026
+
+Użytkownik otworzył lokalny podgląd wiadomości z linkiem i potwierdził komunikat „Hasło zostało zresetowane”. Następnie wylogował wcześniejsze konto i zalogował się adresem nowego użytkownika oraz ustawionym hasłem. Potwierdził przekierowanie na stronę główną i odpowiedź 403 przy próbie wejścia do `/admin`. Wynik pochodzi z próby ręcznej użytkownika, bez niezależnej obserwacji przeglądarkowej asystenta. Potwierdza działanie linku, ustawienie hasła, logowanie do witryny i odmowę dostępu do panelu dla sprawdzonego konta.
+
+Wcześniejsze otwarcie panelu w przeglądarce z aktywną sesją innego konta nie stanowiło sprawdzenia uprawnień nowego konta. Po wylogowaniu i ponownym logowaniu wynik był zgodny z oczekiwaniami. Nie kopiowano linku ani tokenu do dokumentacji.
+
+Na zrzucie podglądu wiadomości widoczna była domyślna angielska treść resetowania hasła, logo i podpis Laravel. Dostosowanie wiadomości do pierwszego ustawienia hasła, marki i PL/EN pozostaje do wykonania. Nie konfigurowano rzeczywistego SMTP; próba opierała się na lokalnym transporcie `log`. Nie potwierdzono jeszcze odczytu pól autorów w bazie, scenariusza błędu wysyłki, pełnej walidacji formularza ani nowych testów automatycznych. Samo przejście tego przepływu nie kończy #19 ani rozszerzenia o blokadę konta i datę logowania.
+
+## Szkielet własnego powiadomienia i materiał do pracy inżynierskiej — 28.11.2026
+
+Wygenerowano `app/Notifications/SetInitialPassword.php`. Asystent potwierdził plik: zawiera standardowy szkielet Laravel z kanałem `mail`, przykładowym `toMail()`, pustym konstruktorem i `toArray()`. Generator utworzył standardowy katalog `app/Notifications`. Powiadomienie nie jest jeszcze podłączone do tworzenia konta.
+
+## Zapis częściowego etapu do Git — 28.11.2026
+
+Użytkownik zlecił commit i push dotychczasowej pracy. Zakres obejmuje migrację sześciu pól, uzupełnienie modelu, formularz, zapis konta z rolą i autorami, wysyłkę standardowego linku po transakcji, komunikaty PL/EN, szkielet `SetInitialPassword` oraz dokumentację. Pint przeszedł i usunął nieużywany import w szkielecie powiadomienia. Przegląd `git diff --check` nie wykazał problemów.
+
+To zapis etapu w toku: własna wiadomość i jej nowe tłumaczenia nie są jeszcze gotowe. Blokada logowania, aktualizacja daty logowania, śledzenie autorów późniejszych zmian oraz pełne rozdzielenie dotychczasowego `name` pozostają niewdrożone. Nowych testów automatycznych jeszcze nie napisano; historyczne oczekiwanie braku akcji `create` w `FilamentUserTest` nadal wymaga aktualizacji. W tym kroku nie uruchamiano testów funkcjonalnych ani pełnego zestawu. Wyniki ręczne opisano wyżej; #19 pozostaje otwarte.
+
+PHPStan wykonany przed commitem zakończył się powodzeniem, bez błędów (`php vendor/bin/phpstan analyse --memory-limit=512M --no-progress`).
+
+Użytkownik uzgodnił, że dokumentacja techniczna będzie materiałem źródłowym do przyszłej pracy inżynierskiej, z rozróżnieniem mechanizmów frameworków i własnej implementacji. Laravel dostarcza system powiadomień, transport poczty i broker tokenów; Filament formularze i przebieg tworzenia rekordu. Własne rozwiązanie obejmuje reguły tworzenia konta, rolę, autorów, moment wysyłki po transakcji, obsługę niepowodzenia i treść pierwszego ustawienia hasła. Nie rozpoczęto osobnego dokumentu pracy inżynierskiej.
+
 ## Potwierdzony krok przygotowawczy
 
 Asystent odczytał `AGENTS.md`, reguły `.ai/rules` i aktualny opis #19. Właściwym repozytorium jest `D:\Development\Laravel\sportowiada`, mimo wskazania projektu w aplikacji na katalog Joomleague.
