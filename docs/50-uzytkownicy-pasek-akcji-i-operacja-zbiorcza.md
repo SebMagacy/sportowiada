@@ -243,6 +243,16 @@ Log zawiera ostrzeżenie, że `actions/setup-node@v4` wskazuje przestarzałe śr
 
 Użytkownik zmienił ostatni krok workflow na „Testy listy użytkowników” z poleceniem `php artisan test --compact tests/Feature/FilamentUserTest.php`. Asystent potwierdził zapis. Zmiana usuwa filtr pojedynczej metody i obejmuje cały wskazany plik, bez rozszerzania próby na pełny zestaw. Wynik kolejnego uruchomienia pozostaje do uzyskania po publikacji zmiany.
 
+## Wynik próby całego FilamentUserTest — 28.11.2026
+
+Użytkownik utworzył commit `98f32d1` (hook PHPStan przeszedł), opublikował go na `main` i ręcznie uruchomił workflow. Asystent sprawdził API oraz log [uruchomienia #2](https://github.com/SebMagacy/sportowiada/actions/runs/46183117538): wynik `success`, 6 testów zaliczonych, 27 asercji, czas PHPUnit 1,07 s. Cały workflow trwał około 33 s. Wynik obejmuje `tests/Feature/FilamentUserTest.php`, nie pełny zestaw ani jeszcze nienapisane testy tworzenia konta i wysyłki linku.
+
+## Przygotowanie pełnej próby CI — 28.11.2026
+
+Na zlecenie użytkownika ostatni krok workflow zmieniono na „Pełny zestaw testów” z poleceniem `php artisan test --compact`. Asystent potwierdził polecenie, ale odczyt pliku wykazał nadal limit 15 minut; proponowane zwiększenie do 30 minut pozostaje do zapisania. Pozostaje ręczne uruchamianie i SQLite w pamięci; testy wymagające MySQL mogą być pominięte. Wynik pełnego zestawu na GitHubie pozostaje do uzyskania po publikacji i uruchomieniu tej wersji.
+
+Po doprecyzowaniu użytkownik zapisał `timeout-minutes: 30`; asystent potwierdził limit i polecenie pełnego zestawu w pliku. `git diff --check` nie zgłosił błędów różnic, jedynie ostrzeżenie o normalizacji końców linii YAML z CRLF do LF.
+
 Użytkownik uzgodnił, że dokumentacja techniczna będzie materiałem źródłowym do przyszłej pracy inżynierskiej, z rozróżnieniem mechanizmów frameworków i własnej implementacji. Laravel dostarcza system powiadomień, transport poczty i broker tokenów; Filament formularze i przebieg tworzenia rekordu. Własne rozwiązanie obejmuje reguły tworzenia konta, rolę, autorów, moment wysyłki po transakcji, obsługę niepowodzenia i treść pierwszego ustawienia hasła. Nie rozpoczęto osobnego dokumentu pracy inżynierskiej.
 
 ## Potwierdzony krok przygotowawczy

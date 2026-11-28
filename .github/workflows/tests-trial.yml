@@ -9,7 +9,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     env:
       APP_ENV: testing
@@ -51,5 +51,5 @@ jobs:
       - name: Budowanie zasobów
         run: npm run build
 
-      - name: Testy listy użytkowników
-        run: php artisan test --compact tests/Feature/FilamentUserTest.php
+      - name: Pełny zestaw testów
+        run: php artisan test --compact
