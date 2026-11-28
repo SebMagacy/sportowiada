@@ -281,6 +281,16 @@ Pierwsze lokalne uruchomienie nowego pliku obejmowało 15 przypadków: 13 zalicz
 
 Końcowe Pint i PHPStan przeszły; `git diff --check` nie zgłosił błędów śledzonych zmian. Nie zmieniano kodu aplikacji ani workflow. Nowy plik i aktualizacja dokumentacji pozostają lokalne, bez commita i pushu. Istniejący pełny workflow obejmie nowy plik po jego publikacji i ręcznym uruchomieniu. Wynik CI nowych przypadków pozostaje do uzyskania.
 
+## Pełny zestaw z nowymi testami tworzenia — 28.11.2026
+
+Użytkownik opublikował commit `143bc3d` i ręcznie uruchomił workflow. Asystent odczytał API oraz log [uruchomienia #5](https://github.com/SebMagacy/sportowiada/actions/runs/46185335358), potwierdzając commit i wynik `success`: 215 testów zaliczonych, 1341 asercji, 2 pominięte przypadki wymagające MySQL. Czas PHPUnit wyniósł 32,50 s, a całego workflow około 63 s.
+
+To pierwszy pełny zaliczony przebieg obejmujący wszystkie 15 nowych przypadków `FilamentCreateUserTest` razem z istniejącymi testami. Wynik potwierdza testowane zachowania tworzenia konta, walidacji, uprawnień, transakcji i obsługi wyniku wysyłki. Wysyłkę izolowano atrapami, więc CI nie dowodzi dostarczenia rzeczywistego e-maila. Nie oznacza też ukończenia własnej wiadomości PL/EN, blokady konta, rejestrowania logowania ani całego #19.
+
+## Aktualizacja akcji setup-node — 28.11.2026
+
+Po ostrzeżeniu GitHuba o przestarzałym środowisku Node 20 w `actions/setup-node@v4` użytkownik zmienił akcję na `actions/setup-node@v7`, zgodnie ze sprawdzoną dokumentacją jej repozytorium. Asystent potwierdził zapis. `node-version: "22"` i cache npm pozostają bez zmian: wersja akcji i wersja Node do budowania aplikacji to odrębne ustawienia. Potwierdzenie braku ostrzeżenia wymaga publikacji i kolejnego uruchomienia workflow; nie uznano go jeszcze za sprawdzone.
+
 Użytkownik uzgodnił, że dokumentacja techniczna będzie materiałem źródłowym do przyszłej pracy inżynierskiej, z rozróżnieniem mechanizmów frameworków i własnej implementacji. Laravel dostarcza system powiadomień, transport poczty i broker tokenów; Filament formularze i przebieg tworzenia rekordu. Własne rozwiązanie obejmuje reguły tworzenia konta, rolę, autorów, moment wysyłki po transakcji, obsługę niepowodzenia i treść pierwszego ustawienia hasła. Nie rozpoczęto osobnego dokumentu pracy inżynierskiej.
 
 ## Potwierdzony krok przygotowawczy
