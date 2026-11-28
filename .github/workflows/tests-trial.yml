@@ -51,5 +51,5 @@ jobs:
       - name: Budowanie zasobów
         run: npm run build
 
-      - name: Test widoczności dodawania użytkownika
-        run: php artisan test --compact --filter=test_administrator_can_open_user_list_with_create_action
+      - name: Testy listy użytkowników
+        run: php artisan test --compact tests/Feature/FilamentUserTest.php

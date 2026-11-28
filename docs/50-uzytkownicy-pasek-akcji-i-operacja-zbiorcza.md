@@ -231,6 +231,18 @@ Użytkownik uruchomił `php artisan test --compact --filter=test_administrator_c
 
 Użytkownik utworzył `.github/workflows/tests-trial.yml`. Asystent odczytał cały plik i potwierdził zgodność z przygotowaną konfiguracją: ręczny wyzwalacz `workflow_dispatch`, uprawnienie `contents: read`, runner Ubuntu, limit 15 minut, PHP 8.5 bez pokrycia, SQLite w pamięci, transport poczty `array`, instalacja zależności, tymczasowy `.env` z kluczem, Node 22 i budowanie Vite. Ostatni krok uruchamia wyłącznie test widoczności akcji tworzenia. Workflow nie ma wyzwalacza push i nie został jeszcze uruchomiony na GitHubie. Rozszerzenie GitHub Actions proponowane przez edytor jest opcjonalne.
 
+## Wynik pierwszej próby GitHub Actions — 28.11.2026
+
+Użytkownik utworzył commit `e9eb529` i potwierdził push na `main`; hook GrumPHP z PHPStan przeszedł. Następnie ręcznie uruchomił workflow i przesłał zrzut sukcesu. Asystent odczytał GitHub API oraz log zadania dla [uruchomienia #1](https://github.com/SebMagacy/sportowiada/actions/runs/46182590817), potwierdzając commit `e9eb529`, status `completed` i wynik `success`.
+
+Log PHPUnit: 1 test zaliczony, 7 asercji, 0,97 s. Cały workflow wraz z przygotowaniem środowiska trwał około 34 s. Lokalnie ten sam test trwał 38,57 s, więc w tej pojedynczej próbie czas raportowany przez runner testów był około 40 razy krótszy. Wynik nie izoluje wpływu systemu operacyjnego, Xdebug, sprzętu i konfiguracji; nie pozwala też wyliczyć czasu całego zestawu.
+
+Log zawiera ostrzeżenie, że `actions/setup-node@v4` wskazuje przestarzałe środowisko wykonawcze Node 20 i został uruchomiony przez GitHub na Node 24. Zadanie przeszło, ale wersję tej akcji należy uaktualnić przy dalszej rozbudowie workflow. Jest to osobne od wersji Node 22 ustawionej do budowania aplikacji. Pełnego zestawu testów na GitHubie jeszcze nie uruchomiono.
+
+## Rozszerzenie próby na plik testów użytkowników — 28.11.2026
+
+Użytkownik zmienił ostatni krok workflow na „Testy listy użytkowników” z poleceniem `php artisan test --compact tests/Feature/FilamentUserTest.php`. Asystent potwierdził zapis. Zmiana usuwa filtr pojedynczej metody i obejmuje cały wskazany plik, bez rozszerzania próby na pełny zestaw. Wynik kolejnego uruchomienia pozostaje do uzyskania po publikacji zmiany.
+
 Użytkownik uzgodnił, że dokumentacja techniczna będzie materiałem źródłowym do przyszłej pracy inżynierskiej, z rozróżnieniem mechanizmów frameworków i własnej implementacji. Laravel dostarcza system powiadomień, transport poczty i broker tokenów; Filament formularze i przebieg tworzenia rekordu. Własne rozwiązanie obejmuje reguły tworzenia konta, rolę, autorów, moment wysyłki po transakcji, obsługę niepowodzenia i treść pierwszego ustawienia hasła. Nie rozpoczęto osobnego dokumentu pracy inżynierskiej.
 
 ## Potwierdzony krok przygotowawczy
