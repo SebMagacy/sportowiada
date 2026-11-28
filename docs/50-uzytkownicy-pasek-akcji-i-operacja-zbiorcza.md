@@ -253,6 +253,16 @@ Na zlecenie użytkownika ostatni krok workflow zmieniono na „Pełny zestaw tes
 
 Po doprecyzowaniu użytkownik zapisał `timeout-minutes: 30`; asystent potwierdził limit i polecenie pełnego zestawu w pliku. `git diff --check` nie zgłosił błędów różnic, jedynie ostrzeżenie o normalizacji końców linii YAML z CRLF do LF.
 
+## Pierwsza pełna próba CI: nieustalony język testów — 28.11.2026
+
+Użytkownik opublikował commit `de013ba` i uruchomił pełny zestaw. Asystent odczytał log [uruchomienia #3](https://github.com/SebMagacy/sportowiada/actions/runs/46183596299): 197 testów zaliczonych, 3 nieudane, 2 pominięte, 1201 asercji. Cały przebieg trwał około 53 s.
+
+Niepowodzenia dotyczą oczekiwanych polskich tekstów w `FilamentLeagueTest::test_delete_waits_for_confirmation_and_can_be_cancelled`, `FilamentPanelAccessTest::test_guest_can_open_login_form` i `FilamentRegistrationTest::test_compromised_password_is_rejected`. Log formularza pokazuje `lang="en"`, a `.env.example` ustawia `APP_LOCALE=en`. Testy oczekujące polskiego tekstu nie ustalają wszędzie języka, a `phpunit.xml` nie definiuje `APP_LOCALE`. Wskazuje to na zależność testów od lokalnej konfiguracji języka. Proponowana korekta to ustalenie domyślnego `APP_LOCALE=pl` w konfiguracji PHPUnit, z zachowaniem jawnych przełączeń na angielski w testach EN. Korekta i ponowne uruchomienie pozostają do wykonania; nie uznano pełnego zestawu za zaliczony.
+
+Użytkownik dodał `<env name="APP_LOCALE" value="pl"/>` do sekcji `<php>` w `phpunit.xml`. Asystent potwierdził zapis. Zmiana ustala język domyślny środowiska testowego; nie zmienia `.env` aplikacji. Wynik ponownego uruchomienia pozostaje do uzyskania.
+
+Użytkownik ponownie uruchomił lokalnie trzy wskazane metody przez filtr nazw. Wynik: 3 testy zaliczone, 20 asercji, 15,38 s. Wynik CI po zmianie języka oraz ponowny pełny zestaw pozostają do potwierdzenia; lokalny sukces nie zastępuje weryfikacji w środowisku, w którym wystąpił problem.
+
 Użytkownik uzgodnił, że dokumentacja techniczna będzie materiałem źródłowym do przyszłej pracy inżynierskiej, z rozróżnieniem mechanizmów frameworków i własnej implementacji. Laravel dostarcza system powiadomień, transport poczty i broker tokenów; Filament formularze i przebieg tworzenia rekordu. Własne rozwiązanie obejmuje reguły tworzenia konta, rolę, autorów, moment wysyłki po transakcji, obsługę niepowodzenia i treść pierwszego ustawienia hasła. Nie rozpoczęto osobnego dokumentu pracy inżynierskiej.
 
 ## Potwierdzony krok przygotowawczy
