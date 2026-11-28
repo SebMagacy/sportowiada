@@ -223,6 +223,14 @@ To zapis etapu w toku: własna wiadomość i jej nowe tłumaczenia nie są jeszc
 
 PHPStan wykonany przed commitem zakończył się powodzeniem, bez błędów (`php vendor/bin/phpstan analyse --memory-limit=512M --no-progress`).
 
+## Przygotowanie próby testów w GitHub Actions — 28.11.2026
+
+Użytkownik zlecił próbę testów na GitHubie. Przegląd repozytorium wykazał brak katalogu `.github` i istniejącego workflow. Przed konfiguracją CI użytkownik zaktualizował ostatni test w `tests/Feature/FilamentUserTest.php`: nazwa to `test_administrator_can_open_user_list_with_create_action`, a dawne oczekiwanie braku `create` zastąpiono `assertActionExists('create')` i `assertActionVisible('create')`. Pozostałe asercje zachowano. Asystent potwierdził zapis; wynik uruchomienia tego testu pozostaje do uzyskania. Ta korekta nie zastępuje testów zapisu konta i wysyłki linku.
+
+Użytkownik uruchomił `php artisan test --compact --filter=test_administrator_can_open_user_list_with_create_action`. Wynik: 1 test zaliczony, 7 asercji, 38,57 s. Jest to lokalny punkt odniesienia dla próby tego samego przypadku na runnerze GitHuba; nie obejmuje pełnego zestawu ani testów tworzenia konta.
+
+Użytkownik utworzył `.github/workflows/tests-trial.yml`. Asystent odczytał cały plik i potwierdził zgodność z przygotowaną konfiguracją: ręczny wyzwalacz `workflow_dispatch`, uprawnienie `contents: read`, runner Ubuntu, limit 15 minut, PHP 8.5 bez pokrycia, SQLite w pamięci, transport poczty `array`, instalacja zależności, tymczasowy `.env` z kluczem, Node 22 i budowanie Vite. Ostatni krok uruchamia wyłącznie test widoczności akcji tworzenia. Workflow nie ma wyzwalacza push i nie został jeszcze uruchomiony na GitHubie. Rozszerzenie GitHub Actions proponowane przez edytor jest opcjonalne.
+
 Użytkownik uzgodnił, że dokumentacja techniczna będzie materiałem źródłowym do przyszłej pracy inżynierskiej, z rozróżnieniem mechanizmów frameworków i własnej implementacji. Laravel dostarcza system powiadomień, transport poczty i broker tokenów; Filament formularze i przebieg tworzenia rekordu. Własne rozwiązanie obejmuje reguły tworzenia konta, rolę, autorów, moment wysyłki po transakcji, obsługę niepowodzenia i treść pierwszego ustawienia hasła. Nie rozpoczęto osobnego dokumentu pracy inżynierskiej.
 
 ## Potwierdzony krok przygotowawczy

@@ -1,0 +1,55 @@
+name: Próba testów Laravel
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ":memory:"
+      MAIL_MAILER: array
+      GRUMPHP_SKIP_GIT_HOOKS: "1"
+
+    steps:
+      - name: Pobranie kodu
+        uses: actions/checkout@v7
+
+      - name: Przygotowanie PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: mbstring, intl, pdo_sqlite, dom, xml, fileinfo, zip, bcmath
+          coverage: none
+          tools: composer:v2
+
+      - name: Przygotowanie środowiska aplikacji
+        run: cp .env.example .env
+
+      - name: Instalacja zależności PHP
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Wygenerowanie klucza aplikacji
+        run: php artisan key:generate --no-interaction
+
+      - name: Przygotowanie Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Instalacja zależności frontendu
+        run: npm ci
+
+      - name: Budowanie zasobów
+        run: npm run build
+
+      - name: Test widoczności dodawania użytkownika
+        run: php artisan test --compact --filter=test_administrator_can_open_user_list_with_create_action

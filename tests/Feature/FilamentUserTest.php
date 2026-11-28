@@ -77,7 +77,7 @@ class FilamentUserTest extends TestCase
         $this->get(UserResource::getUrl('index'))->assertForbidden();
     }
 
-    public function test_administrator_can_open_user_list_without_create_action(): void
+    public function test_administrator_can_open_user_list_with_create_action(): void
     {
         $this->actingAs($this->createPanelAdministrator());
         Filament::setCurrentPanel('panel');
@@ -86,7 +86,8 @@ class FilamentUserTest extends TestCase
 
         Livewire::test(ListUsers::class)
             ->assertOk()
-            ->assertActionDoesNotExist('create')
+            ->assertActionExists('create')
+            ->assertActionVisible('create')
             ->assertTableBulkActionDoesNotExist('delete')
             ->assertDontSeeText('Działania');
     }
