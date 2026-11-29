@@ -151,6 +151,22 @@ Użytkownik wykonał `git diff --check` bez komunikatów. Asystent odczytał ko�
 
 Zgodnie z doprecyzowaniem użytkownika dalsze długie testy wykonujemy na GitHub Actions. Lokalnej regresji trwającej 910,41 s nie powtarzamy. Odczytany `.github/workflows/tests-trial.yml` jest uruchamiany ręcznie, buduje zasoby i uruchamia pełny zestaw testów. Jego uruchomienie dla nowych zmian wymaga najpierw commita i push; wynik CI oraz publikacja tego etapu nie zostały jeszcze potwierdzone. Ręczna wersja angielska pozostaje niesprawdzona, a większe ekrany, telefon i pełny audyt klawiatury zachowują osobne zakresy #54, #51/#12 i #52.
 
+## Commit implementacji
+
+Użytkownik utworzył commit **`3dc880d` — „Ustabilizuj nagłówek i przenieś sterowanie sidebarem”**, z `Refs #55`: osiem plików, 315 dodanych i 12 usuniętych linii. PHPStan w pre-commit GrumPHP przeszedł. Asystent potwierdził lokalny HEAD i czysty status przed dopisaniem tego wyniku. Push oraz CI dla tego commita pozostają do potwierdzenia. Ten dopisek powstał po commicie i będzie wymagał późniejszego zapisu wraz z wynikiem publikacji i CI.
+
+## Publikacja implementacji
+
+Użytkownik wykonał `git push origin main`. Przekazany wynik `e07cfbe..3dc880d main -> main` potwierdza publikację commita implementacji w repozytorium GitHub. Nie oznacza wdrożenia na serwer aplikacji. Pełny workflow dla opublikowanego kodu pozostaje do uruchomienia i potwierdzenia; lokalne dopiski dokumentacji po commicie nie są jeszcze opublikowane.
+
+## Pełny zestaw testów na GitHub Actions — przekazany wynik
+
+Po publikacji implementacji użytkownik przekazał wynik kroku `php artisan test --compact` z GitHub Actions: **215 passed, 2 skipped, 1341 assertions, 31,26 s**. To poprawny wynik pełnego zestawu testów, bez ponawiania lokalnej regresji. Sam fragment logu nie zawiera adresu przebiegu, SHA ani wyniku pozostałych kroków workflow, dlatego powiązanie z `3dc880d` i sukces całego workflow wymagają jeszcze odczytu konkretnego przebiegu. Nie przypisujemy automatycznie przyczyny dwóch pominięć na podstawie tego podsumowania.
+
+## Potwierdzenie całego workflow
+
+Na zrzucie podsumowania GitHub Actions asystent odczytał **„Próba testów Laravel #6”**, commit **`3dc880d`**, gałąź **`main`**, status **Success** oraz łączny czas **1 min 6 s**. Zadanie `test` również ma zielony wynik (1 min 3 s). Potwierdza to powiązanie wcześniej przekazanych wyników testów z opublikowaną implementacją oraz powodzenie całego workflow, obejmującego budowanie zasobów. Adres przebiegu nie jest widoczny na zrzucie, więc go nie odtwarzamy. Nie ma potrzeby ponawiania testów dla samych dopisków dokumentacji.
+
 ## Pozostałe prace i Git
 
 Prace użytkowników w #19 pozostają osobnym, nieukończonym etapem opisanym w [rozdziale 50](50-uzytkownicy-pasek-akcji-i-operacja-zbiorcza.md). Własne powiadomienie `SetInitialPassword` jest nadal szkieletem. Ostatni potwierdzony pełny przebieg CI: 215 zaliczonych, 1341 asercji, 2 pominięte MySQL, 32,50 s testów, około 63 s całego workflow. Aktualizację `setup-node` do v7 zapisano później; nie utożsamiać tego wyniku z weryfikacją aktualizacji akcji.
