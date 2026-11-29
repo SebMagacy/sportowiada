@@ -15,6 +15,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
@@ -46,6 +47,10 @@ class AdminPanelProvider extends PanelProvider
                     '<div id="catalog-page-heading"></div>',
                 ),
             )
+            ->renderHook(
+                PanelsRenderHook::SIDEBAR_NAV_START,
+                fn () => view('filament.sidebar-toggle'),
+            )
             ->login(Login::class)
             ->registration(Register::class)
             ->passwordReset(Pages\RequestPasswordReset::class, Pages\ResetPassword::class)
@@ -56,6 +61,7 @@ class AdminPanelProvider extends PanelProvider
                 fn (): bool => ! original_request()->routeIs(CreateUser::getRouteName()),
             )
             ->sidebarWidth('15rem')
+            ->maxContentWidth(Width::Full)
             ->colors([
                 'primary' => Color::Amber,
             ])

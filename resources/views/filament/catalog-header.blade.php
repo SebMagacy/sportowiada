@@ -1,7 +1,21 @@
 <div x-data="{}" class="catalog-page-header">
     <template x-teleport="#catalog-page-heading">
         <h1 class="fi-header-heading">
-            {{ $this->getHeading() }}
+            @php
+                $navigationIcon = $this instanceof \Filament\Resources\Pages\Page
+                    ? $this::getResource()::getNavigationIcon()
+                    : $this::getNavigationIcon();
+            @endphp
+
+            @if ($navigationIcon)
+                <x-filament::icon
+                    :icon="$navigationIcon"
+                    class="catalog-heading-icon"
+                    aria-hidden="true"
+                />
+            @endif
+
+            <span>{{ $this->getHeading() }}</span>
         </h1>
     </template>
 

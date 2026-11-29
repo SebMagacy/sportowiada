@@ -34,22 +34,14 @@
 }
 
 @media (min-width: 64rem) {
-    /* Rezerwacja miejsca na markę przed tytułem przeniesionym do topbara.
-       Dla rozwiniętego menu nie uwzględnia centrowania treści na szerokich oknach. */
     .fi-topbar:has(#catalog-page-heading > h1) .fi-topbar-start {
         order: -1;
-        flex: 0 0 calc(var(--sidebar-width) + 1rem);
-        margin-inline-end: 0;
+        flex: 0 0 var(--sidebar-width);
+        margin-inline-end: 1rem;
     }
 
-    /* Przy zwiniętym menu tytuł uwzględnia wyśrodkowanie głównej treści.
-       80rem to obecna maksymalna szerokość treści Filamentu: po jej zmianie
-       trzeba dostosować tę wartość. 100% obejmuje wnętrze topbara, więc 2rem
-       przywraca jego boczne odstępy do obliczenia szerokości całego układu.
-       max(0px, ...) usuwa dodatkowy odstęp, gdy treść wypełnia dostępne miejsce. */
     .fi-body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-topbar:has(#catalog-page-heading > h1) .fi-topbar-start {
-        flex-basis: calc(var(--sidebar-collapsed-width) + 1rem + max(0px,
-                    (100% + 2rem - var(--sidebar-collapsed-width) - 80rem) / 2));
+        flex-basis: var(--sidebar-collapsed-width);
     }
 }
 
@@ -63,6 +55,15 @@
 #catalog-page-heading>h1 {
     font-size: 1.5rem;
     line-height: 1.25;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.catalog-heading-icon {
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
 }
 
 @media (width < 64rem) {
@@ -112,4 +113,88 @@
 .catalog-toolbar .fi-btn:focus-visible {
     outline: none;
     --tw-ring-color: var(--color-primary-600);
+}
+
+.catalog-sidebar-toggle {
+    display: none;
+}
+
+@media (min-width: 64rem) {
+    .fi-sidebar-nav:has(> .catalog-sidebar-toggle) {
+        padding-block-start: 0.5rem;
+        row-gap: 0.25rem;
+    }
+
+    .catalog-sidebar-toggle {
+        display: flex;
+        margin-inline: -0.5rem;
+    }
+
+    .catalog-sidebar-toggle-button {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        min-height: 2.5rem;
+        padding: 0.5rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
+    }
+
+    .catalog-sidebar-toggle-button:hover {
+        background: var(--color-gray-100);
+    }
+
+    .dark .catalog-sidebar-toggle-button:hover {
+        background: rgb(255 255 255 / 5%);
+    }
+
+    .catalog-sidebar-toggle-button:focus-visible {
+        outline: 2px solid var(--color-primary-500);
+        outline-offset: -2px;
+    }
+
+    .catalog-sidebar-toggle-symbol {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+        width: 1.5rem;
+        height: 0.875rem;
+        padding: 0.125rem;
+        border: 1px solid currentColor;
+        border-radius: 999px;
+    }
+
+    .catalog-sidebar-toggle-symbol::before {
+        content: "";
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .fi-sidebar-open .catalog-sidebar-toggle-symbol {
+        justify-content: flex-end;
+    }
+
+    .fi-sidebar:not(.fi-sidebar-open) .catalog-sidebar-toggle {
+        margin-inline: 0;
+    }
+
+    .fi-sidebar:not(.fi-sidebar-open) .catalog-sidebar-toggle-button {
+        justify-content: center;
+    }
+
+    .fi-sidebar:not(.fi-sidebar-open) .catalog-sidebar-toggle-label {
+        display: none;
+    }
+
+    .fi-body-has-navigation .fi-topbar-collapse-sidebar-btn-ctn {
+        display: none;
+    }
 }
