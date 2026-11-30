@@ -6,6 +6,7 @@ use App\Models\User;
 use Filament\Auth\Pages\Register as BaseRegister;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
+use Filament\Schemas\Schema;
 use SensitiveParameter;
 use Spatie\Permission\Models\Role;
 
@@ -25,14 +26,24 @@ class Register extends BaseRegister
         return $user;
     }
 
-    protected function getNameFormComponent(): TextInput
+    public function form(Schema $schema): Schema
     {
-        return TextInput::make('name')
-            ->label(__('filament-panels::auth/pages/register.form.name.label'))
-            ->required()
-            ->maxLength(255)
-            ->autofocus()
-            ->rule('string');
+        return $schema->components([
+            TextInput::make('first_name')
+                ->label(__('users.first_name'))
+                ->required()
+                ->maxLength(255)
+                ->autofocus()
+                ->rule('string'),
+            TextInput::make('last_name')
+                ->label(__('users.last_name'))
+                ->required()
+                ->maxLength(255)
+                ->rule('string'),
+            $this->getEmailFormComponent(),
+            $this->getPasswordFormComponent(),
+            $this->getPasswordConfirmationFormComponent(),
+        ]);
     }
 
     protected function getPasswordFormComponent(): Component

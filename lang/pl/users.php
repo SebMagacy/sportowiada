@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'model_label' => 'użytkownik',
+    'plural_model_label' => 'Użytkownicy',
+    'full_name' => 'Imię i nazwisko',
+    'roles' => 'Role',
+    'no_roles' => 'Brak ról',
 
     'create_title' => 'Dodaj użytkownika',
     'delete_selected_title' => 'Usuń zaznaczonych użytkowników',

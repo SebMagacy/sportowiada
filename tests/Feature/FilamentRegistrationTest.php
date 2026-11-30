@@ -30,7 +30,8 @@ class FilamentRegistrationTest extends TestCase
 
         Livewire::test(Register::class)
             ->fillForm([
-                'name' => 'Jan Testowy',
+                'first_name' => 'Jan',
+                'last_name' => 'Testowy',
                 'email' => 'jan@example.com',
                 'password' => 'BezpieczneHaslo123!',
                 'passwordConfirmation' => 'BezpieczneHaslo123!',
@@ -43,7 +44,7 @@ class FilamentRegistrationTest extends TestCase
             ->where('email', 'jan@example.com')
             ->firstOrFail();
 
-        $this->assertSame('Jan Testowy', $user->name);
+        $this->assertSame('Jan Testowy', $user->full_name);
         $this->assertTrue(Hash::check('BezpieczneHaslo123!', $user->password));
         $this->assertAuthenticatedAs($user, 'web');
 
@@ -96,9 +97,12 @@ class FilamentRegistrationTest extends TestCase
     public static function invalidRegistration(): array
     {
         return [
-            'required name' => [['name' => ''], 'name', 'required'],
-            'string name' => [['name' => ['invalid']], 'name', 'string'],
-            'long name' => [['name' => str_repeat('a', 256)], 'name', 'max'],
+            'required first_name' => [['first_name' => ''], 'first_name', 'required'],
+            'required last_name' => [['last_name' => ''], 'last_name', 'required'],
+            'string first_name' => [['first_name' => ['invalid']], 'first_name', 'string'],
+            'string last_name' => [['last_name' => ['invalid']], 'last_name', 'string'],
+            'max first_name' => [['first_name' => str_repeat('a', 256)], 'first_name', 'max'],
+            'max last_name' => [['last_name' => str_repeat('a', 256)], 'last_name', 'max'],
             'required email' => [['email' => ''], 'email', 'required'],
             'invalid email' => [['email' => 'invalid'], 'email', 'email'],
             'long email' => [['email' => str_repeat('a', 245).'@example.test'], 'email', 'max'],
@@ -119,7 +123,7 @@ class FilamentRegistrationTest extends TestCase
 
         Livewire::test(Register::class)->fillForm($payload)->call('register')
             ->assertHasFormErrors(['email' => 'unique'])
-            ->assertSet('data.name', $payload['name'])->assertSet('data.email', $payload['email']);
+            ->assertSet('data.first_name', $payload['first_name'])->assertSet('data.email', $payload['email']);
 
         $this->assertDatabaseCount('users', 1);
         $this->assertGuest('web');
@@ -130,13 +134,13 @@ class FilamentRegistrationTest extends TestCase
         Filament::setCurrentPanel('panel');
         $this->fakePasswordLookup();
         $payload = array_replace($this->validPayload(), [
-            'name' => str_repeat('a', 255), 'password' => '123456789012345', 'passwordConfirmation' => '123456789012345',
+            'first_name' => str_repeat('a', 255), 'last_name' => str_repeat('b', 255), 'password' => '123456789012345', 'passwordConfirmation' => '123456789012345',
         ]);
 
         Livewire::test(Register::class)->fillForm($payload)->call('register')
             ->assertHasNoFormErrors()->assertRedirect(route('home'));
 
-        $this->assertDatabaseHas('users', ['name' => $payload['name'], 'email' => $payload['email']]);
+        $this->assertDatabaseHas('users', ['first_name' => $payload['first_name'], 'last_name' => $payload['last_name'], 'email' => $payload['email']]);
     }
 
     public function test_registration_cannot_assign_privileged_roles_or_permissions(): void
@@ -164,7 +168,7 @@ class FilamentRegistrationTest extends TestCase
     public function test_home_escapes_registered_user_name(): void
     {
         $name = '<script>alert("name")</script>';
-        $user = User::factory()->create(['name' => $name]);
+        $user = User::factory()->create(['first_name' => $name, 'last_name' => '']);
 
         $this->actingAs($user)->get(route('home'))
             ->assertOk()->assertSee($name)->assertDontSee($name, false);
@@ -199,9 +203,9 @@ class FilamentRegistrationTest extends TestCase
         Http::fake(['https://api.pwnedpasswords.com/range/*' => Http::response('', 200)]);
     }
 
-    /** @return array{name: string, email: string, password: string, passwordConfirmation: string} */
+    /** @return array{first_name: string, last_name: string, email: string, password: string, passwordConfirmation: string} */
     private function validPayload(): array
     {
-        return ['name' => 'Nowy Użytkownik', 'email' => 'new@example.test', 'password' => 'secure-password', 'passwordConfirmation' => 'secure-password'];
+        return ['first_name' => 'Nowy', 'last_name' => 'Użytkownik', 'email' => 'new@example.test', 'password' => 'secure-password', 'passwordConfirmation' => 'secure-password'];
     }
 }

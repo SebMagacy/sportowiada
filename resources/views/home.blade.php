@@ -9,7 +9,7 @@
 <body class="min-h-screen bg-zinc-950 p-6 font-sans text-zinc-100">
     <div id="app"></div>
     @auth
-        <p>Zalogowano jako {{ auth()->user()->name }}</p>
+        <p>Zalogowano jako {{ auth()->user()->full_name }}</p>
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf

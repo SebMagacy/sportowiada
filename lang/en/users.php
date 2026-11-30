@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'model_label' => 'user',
+    'plural_model_label' => 'Users',
+    'full_name' => 'Full name',
+    'roles' => 'Roles',
+    'no_roles' => 'No roles',
 
     'create_title' => 'Add user',
     'delete_selected_title' => 'Delete selected users',

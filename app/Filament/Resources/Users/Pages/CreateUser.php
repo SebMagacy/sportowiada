@@ -32,8 +32,6 @@ class CreateUser extends CreateRecord
      */
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $data['name'] = trim($data['first_name'].' '.$data['last_name']);
-
         $data['password'] = Str::password(64);
 
         return $data;

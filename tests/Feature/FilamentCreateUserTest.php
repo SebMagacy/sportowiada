@@ -48,7 +48,7 @@ class FilamentCreateUserTest extends TestCase
 
         $user = User::where('email', 'nowe.konto@example.test')->sole();
         $this->assertDatabaseHas('users', [
-            'id' => $user->id, 'first_name' => 'Anna', 'last_name' => 'Nowak', 'name' => 'Anna Nowak',
+            'id' => $user->id, 'first_name' => 'Anna', 'last_name' => 'Nowak',
             'created_by' => $administrator->id, 'updated_by' => $administrator->id,
             'is_blocked' => false, 'last_login_at' => null, 'email_verified_at' => null,
         ]);

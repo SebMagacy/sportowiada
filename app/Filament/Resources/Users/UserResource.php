@@ -5,10 +5,12 @@ namespace App\Filament\Resources\Users;
 use App\Filament\Actions\AssignUserRolesAction;
 use App\Filament\Actions\CatalogBulkActionGroup;
 use App\Filament\Resources\Users\Pages\CreateUser;
+use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -22,9 +24,15 @@ class UserResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
-    protected static ?string $modelLabel = 'użytkownik';
+    public static function getModelLabel(): string
+    {
+        return __('users.model_label');
+    }
 
-    protected static ?string $pluralModelLabel = 'Użytkownicy';
+    public static function getPluralModelLabel(): string
+    {
+        return __('users.plural_model_label');
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -54,24 +62,25 @@ class UserResource extends Resource
         return $table
             ->selectable()
             ->columns([
-                TextColumn::make('name')
-                    ->label('Nazwa')
-                    ->searchable(),
+                TextColumn::make('full_name')
+                    ->label(__('users.full_name'))
+                    ->searchable(['first_name', 'last_name']),
 
                 TextColumn::make('email')
-                    ->label('E-mail')
+                    ->label(__('users.email'))
                     ->searchable(),
 
                 TextColumn::make('roles.name')
-                    ->label('Role')
+                    ->label(__('users.roles'))
                     ->badge()
-                    ->placeholder('Brak ról'),
+                    ->placeholder(__('users.no_roles')),
 
                 TextColumn::make('id')
                     ->label('ID'),
             ])
             ->defaultSort('id')
             ->recordActions([
+                EditAction::make(),
                 AssignUserRolesAction::make(),
             ])
             ->toolbarActions([
@@ -87,6 +96,7 @@ class UserResource extends Resource
         return [
             'index' => ListUsers::route('/'),
             'create' => CreateUser::route('/create'),
+            'edit' => EditUser::route('/{record}/edit'),
         ];
     }
 }
