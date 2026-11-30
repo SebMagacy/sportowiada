@@ -3,10 +3,12 @@
 namespace App\Filament\Resources\Users;
 
 use App\Filament\Actions\AssignUserRolesAction;
+use App\Filament\Actions\CatalogBulkActionGroup;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\User;
 use BackedEnum;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -50,6 +52,7 @@ class UserResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->selectable()
             ->columns([
                 TextColumn::make('name')
                     ->label('Nazwa')
@@ -70,6 +73,11 @@ class UserResource extends Resource
             ->defaultSort('id')
             ->recordActions([
                 AssignUserRolesAction::make(),
+            ])
+            ->toolbarActions([
+                CatalogBulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                ]),
             ]);
     }
 

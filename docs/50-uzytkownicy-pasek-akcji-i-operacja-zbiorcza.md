@@ -9,6 +9,20 @@ tags:
 
 ## Cel i status etapu
 
+### Aktualna decyzja: standardowe usuwanie Filamentu — 30.11.2026
+
+Końcowy przegląd pozostałości: brak odwołań do wycofanych klas i komunikatów użytkowników w `app`, `tests` i `lang`; brak nieśledzonych plików. Polityka użytkowników i tłumaczenia PL/EN odpowiadają wersji sprzed własnych blokad. Usunięte klasy są oznaczone w Git jako usunięcia do commita. Zachowano używane blokady dyscyplin. W dokumentacji usunięto puste nagłówki i nieaktualną zapowiedź wyniku testów; wcześniejsze opisy zachowano jako historię decyzji. Nie zmieniano ponownie kodu aplikacji, więc nie powtarzano zaliczonych testów. `git diff --check` ponownie przeszedł po porządkach dokumentacji.
+
+Na wyraźne zlecenie użytkownika asystent uprościł usuwanie kont do standardowego `DeleteBulkAction::make()` we wspólnym `CatalogBulkActionGroup`. Usunięto klasy `DeleteUsers` i `UserDeletionBlockedException`, własny callback `using()`, obsługę wyjątków i komunikaty blokad w PL/EN. W `UserPolicy` przywrócono sprawdzanie `Delete:User` i `DeleteAny:User` bez wyjątku dla własnego konta i bez dodatkowej kontroli nazwy roli. Przypisywanie ról, konfiguracja Shield/Spatie, wspólny pasek i natywne checkboxy pozostają. Nie zmieniano przypisań w bazie ani kodu JoomLeague.
+
+Ta decyzja zastępuje wcześniejsze propozycje własnych zabezpieczeń opisane niżej: operacja nie ma już naszej blokady własnego konta, ostatniego administratora ani gwarancji „wszystko albo nic”. Zainstalowany Filament sprawdza dla standardowej akcji zbiorczej `deleteAny`, pokazuje potwierdzenie, wykonuje usuwanie i prezentuje wynik. Nie dodano indywidualnej autoryzacji rekordów. Możliwości usuwania zależą od uprawnień Shield. Usuwanie własnego konta z pulpitu witryny nie zostało wdrożone w tym etapie.
+
+Zaktualizowano dotychczasowy test listy, który oczekiwał braku przycisku. Dodano test rzeczywistego usunięcia dwóch zaznaczonych kont z pozostawieniem pozostałych oraz test odmowy otwarcia akcji po odebraniu `DeleteAny:User`. Zachowano testy przypisywania ról. Pierwsza próba: 10 zaliczonych, 1 nieudany, 61 asercji; niepowodzenie dotyczyło użycia pomocnika `callAction()` wymagającego widocznej akcji do próby akcji ukrytej. Poprawiono test na bezpośrednie `mountAction` i sprawdzenie braku otwarcia. Końcowy wynik ponowienia podano poniżej.
+
+Końcowe ponowienie `FilamentUserTest.php` i `AssignUserRolesTest.php`: 11 testów zaliczonych, 61 asercji, 66,270 s. Próby zapisu korzystały wyłącznie z testowej bazy SQLite w pamięci, bez usuwania kont z lokalnego MySQL. Asystent nie wykonywał ręcznej próby standardowego usuwania w przeglądarce. Następnie użytkownik potwierdził: „to wszystko teraz działa jak należy”. Jest to ogólne potwierdzenie działania uproszczonego rozwiązania przez użytkownika, bez osobnego wyszczególnienia scenariuszy, kont ani wyników operacji.
+
+Pint wykonał formatowanie i końcowa kontrola przeszła; PHPStan zakończył się bez błędów. Narzędzia wymagały uruchomienia poza sandboxem po błędach dostępu do plików. `git diff --check` przeszedł. Nie wykonywano commita ani push. Dalsze historyczne opisy dokumentują przebieg pracy i nie oznaczają, że wycofane klasy lub reguły nadal obowiązują.
+
 Rozdział utworzono 26.11.2026 na wyraźną prośbę użytkownika dla [#19 — Użytkownicy: pasek akcji listy i uzgodniona operacja zbiorcza](https://github.com/SebMagacy/sportowiada/issues/19). Numer 46 proponowany w rozmowie był już zajęty przez rozdział o motywie panelu; zastosowano kolejny wolny numer 50.
 
 Celem jest wykorzystanie istniejącego wspólnego paska opisanego w [rozdziale 45](45-pasek-narzedzi-list-filament.md) oraz natywnych mechanizmów wyboru rekordów i BulkAction Filamentu dla pierwszej uzgodnionej operacji na użytkownikach.
@@ -310,3 +324,76 @@ Opis #19 odczytany przed wyborem akcji nie zakładał tworzenia kont. Późniejs
 Wymagania paska z #53 połączono z #19, a #53 zamknięto jako duplikat. Wybór wszystkich dopasowań pozostaje osobnym zakresem #20. Weryfikację mobilną koordynuje #51, a pełny audyt klawiatury wszystkich widoków — #52.
 
 Praca odbywa się po jednym małym kroku. Użytkownik wykonuje edycje aplikacji, polecenia i Git, chyba że wyraźnie deleguje je asystentowi. Najpierw należy ręcznie sprawdzić uzgodniony przepływ, następnie wykonać odpowiednie testy automatyczne. Ten rozdział będzie uzupełniany po potwierdzonych krokach.
+
+## Natywne zaznaczanie użytkowników — 30.11.2026
+
+### Audyt ról i aktualnego stanu usuwania
+
+Weryfikacja automatyczna audytu: asystent uruchomił `FilamentUserTest.php` i `AssignUserRolesTest.php` na testowej bazie SQLite w pamięci. Po błędzie dostępu do bootstrapu w sandboxie ponowił uruchomienie poza sandboxem za zgodą użytkownika. Wynik: 9 testów, 8 zaliczonych, 1 nieudany, 49 asercji, 77,632 s. Niepowodzenie `test_administrator_can_open_user_list_with_create_action` dotyczy nieaktualnego oczekiwania braku akcji `delete` (linia 91). Nie poprawiano testu w ramach odczytowego audytu. Wynik nie obejmuje dedykowanych testów nowych blokad usuwania, których jeszcze nie dodano.
+
+Na wyraźne zlecenie użytkownika asystent samodzielnie sprawdził kod polityk, zasobów, przypisywania ról, konfigurację Shield/Spatie oraz lokalną bazę MySQL zapytaniami odczytu. Dostęp do bazy wymagał zatwierdzenia wykonania poza sandboxem. Nie zmieniano danych ani kodu aplikacji podczas audytu.
+
+W bazie są role `super_admin`, `panel_user` i `user`. Tylko `super_admin` ma `Delete:User` i `DeleteAny:User`; pozostałe role nie mają żadnych uprawnień `:User`. Spośród 34 odczytanych kont tylko konto ID 4 ma rolę `super_admin` i zgodę na oba uprawnienia. Żadne konto nie ma uprawnień `:User` nadanych bezpośrednio. Konfiguracja `define_via_gate=false` oznacza brak automatycznego obejścia polityk przez mechanizm superadministratora Shield. Sam odczyt bieżących przypisań nie ustanawia niezmiennej reguły: inne przypisanie uprawnień może zmienić wynik obecnych polityk.
+
+Panel ról rzeczywiście korzysta z odziedziczonego `ShieldRoleResource`; edycja roli zapisuje uprawnienia przez `syncPermissions()`. Akcja „Role” przy użytkowniku przypisuje role przez `syncRoles()` i wymaga `UserPolicy::assignRoles()`, obecnie ograniczonego do roli `super_admin`. Są to dwa istniejące mechanizmy, których nie zastępujemy własnym systemem.
+
+`UserPolicy::delete()` i `deleteAny()` nadal sprawdzają wyłącznie odpowiednie uprawnienia. `DeleteUsers` sprawdza `deleteAny` i blokuje obecność własnego konta, ale nie sprawdza `delete` dla rekordów i nie usuwa danych. Callback Filamentu zastępuje standardowe usuwanie i zawsze wywołuje `halt()`. W zainstalowanym Filamencie operacja zbiorcza domyślnie korzysta z `deleteAny`; nie należy zakładać automatycznej kontroli `delete` dla każdego konta. Nadal brakuje transakcyjnego usuwania, wyniku operacji i potwierdzenia z liczbą kont.
+
+Ostatnia reguła użytkownika: cudze konta mogą usuwać wyłącznie superadministratorzy, pozostali wyłącznie swoje. Wcześniejsza propozycja zastąpienia `can()` samym `hasRole()` nie została wdrożona. Dalsza implementacja powinna zachować uprawnienia Shield, uzupełniając je o twarde ograniczenie roli dla usuwania cudzych kont. Usuwanie własnego konta z profilu nie jest zaimplementowane i pozostaje osobnym przepływem; nie należy nadawać zwykłym użytkownikom prawa usuwania zbiorczego w celu jego realizacji.
+
+Przegląd wykazał ponadto brak zabezpieczenia przed odebraniem sobie roli administratora w `AssignUserRolesAction`. To osobny problem zarządzania rolami, niewdrożony w ramach obecnego audytu. Istniejący `FilamentUserTest` nadal oczekuje braku akcji zbiorczej `delete` i tekstu „Działania”, co jest niezgodne z dodanym przyciskiem. Wcześniejsze zaliczenie PHPStan nie dowodzi przejścia tego testu ani działania nowej operacji.
+
+### Uzgodnienie usuwania zbiorczego
+
+Późniejsze doprecyzowanie: użytkownik wskazał, że zwykły użytkownik nie może usuwać administratora. Przy zasadzie, że konta `super_admin` usuwa wyłącznie inny `super_admin`, i obowiązującej blokadzie własnego konta nie dodajemy osobnego liczenia ostatnich administratorów w obecnej operacji. Wykonujący ją administrator pozostaje. Wymaga to rzeczywistej kontroli `delete` dla wszystkich wskazanych kont przed usuwaniem, poza kontrolą `deleteAny`. Aktualny odczyt `UserPolicy::delete()` wykazał wyłącznie sprawdzanie `Delete:User`, bez argumentu konta docelowego; dopracowanie tej metody jest następnym krokiem. Zaproponowany wcześniej kod liczenia administratorów nie został dodany do `DeleteUsers`. Ta decyzja dotyczy obecnego przepływu usuwania, a nie równoczesnych zmian ról przez inne operacje.
+
+Użytkownik zatwierdził dodanie zbiorczego usuwania użytkowników z wykorzystaniem wspólnego menu. Uzgodniono wymagane uprawnienia do usuwania, blokadę usunięcia własnego konta i ostatniego administratora, potwierdzenie z liczbą kont obejmującą zaznaczenia z innych stron oraz zatrzymanie całej operacji, jeśli wybór zawiera konto chronione. Użytkownik wymaga pracy po jednym kroku z wyjaśnieniem kodu, bez zbędnych abstrakcji. Jest to zatwierdzenie zakresu, nie potwierdzenie implementacji. Wstępny przegląd wykazał istniejące uprawnienia `Delete:User` i `DeleteAny:User` w `UserPolicy` oraz klasę `DeleteDisciplines` jako wzorzec transakcyjnej operacji zbiorczej.
+
+### Przygotowanie klasy usuwania
+
+Użytkownik zaakceptował zatrzymanie całego usuwania, jeśli zaznaczone konto jest właścicielem ligi. Następnie poprosił o dodanie przycisku przed implementacją zasad. W `UserResource` dodał importy `CatalogBulkActionGroup` i `DeleteBulkAction` oraz `toolbarActions()` ze wspólną grupą i `DeleteBulkAction::make()->disabled()`. Asystent potwierdził zapis odczytem kodu. Użytkownik sprawdził menu po zaznaczeniu rekordu i potwierdził, że pozycja usuwania jest widoczna i nieaktywna. Nie włączono usuwania ani nie uruchamiano testów automatycznych tego kroku.
+
+Użytkownik zgłosił wykonanie `php artisan make:class Actions/DeleteUsers --no-interaction`. Asystent potwierdził odczytem utworzenie `app/Actions/DeleteUsers.php`; plik zawiera wyłącznie wygenerowany pusty konstruktor, bez logiki usuwania. Przegląd migracji wykazał dodatkowe ograniczenie: `leagues.owner_id` wskazuje użytkownika z `restrictOnDelete()`. Usunięcie właściciela ligi wymaga więc obsługi odmowy, bez automatycznego usuwania ligi lub zmiany właściciela. Nie zmieniono schematu ani nie wykonano usuwania.
+
+### Wyjątek i kontrola przed commitem
+
+Użytkownik utworzył `app/Exceptions/UserDeletionBlockedException.php`: klasa rozszerza `Exception` i implementuje `ShouldntReport`. Asystent potwierdził zawartość odczytem. Wyjątek nie jest jeszcze używany przez pustą klasę `DeleteUsers`.
+
+Próba commita została zatrzymana przez GrumPHP z powodu przekroczenia domyślnego limitu 60 sekund przez PHPStan, bez wyniku analizy. Użytkownik ustawił `process_timeout: 300` w `grumphp.yml` i potwierdził, że ponowiony commit oraz kontrola przeszły. Asystent potwierdził konfigurację i lokalny commit `3641f8e` — „Dodaj ponownie ustawienie process_timeout w konfiguracji GrumPHP”. Nie uzyskano liczby analizowanych plików ani czasu analizy. Odczyt statusu nadal wykazuje lokalne zmiany wyjątku, zasobu użytkowników, tłumaczeń i dokumentacji; sukces tego commita nie potwierdza opublikowania całego etapu ani działania usuwania. Nie potwierdzono push.
+
+Użytkownik dodał w `lang/pl/users.php` i `lang/en/users.php` klucze `delete_blocked_title`, `delete_self_blocked`, `delete_last_admin_blocked` oraz `delete_league_owner_blocked`. Asystent potwierdził obecność wszystkich wpisów odczytem obu plików. Komunikaty opisują przyczynę odmowy i brak usuniętych kont. Nie są jeszcze podłączone do logiki ani sprawdzone w interfejsie; akcja pozostaje wyłączona.
+
+### Przygotowanie blokady właściciela ligi
+
+Użytkownik zatwierdził usunięcie niezasadnej blokady. Po jego potwierdzeniu „Gotowe” asystent odczytał `DeleteUsers` i przeszukał oba pliki tłumaczeń: usunięto warunek dotyczący ligi, import `League` i klucz `delete_league_owner_blocked` w PL/EN. Pozostało sprawdzenie `deleteAny` oraz ochrona własnego konta. Usuwanie rekordów i ochrona ostatniego administratora nie są jeszcze zaimplementowane.
+
+Przegląd lokalnego JoomLeague 6.2 (`D:\Development\Joomleague`) objął schemat instalacyjny, aktualizacje SQL i kontrolery. Dyscypliny (`sport_type`), rozgrywki (`competition`) i sezony (`season`) nie mają właściciela konta; pola audytu nie stanowią samodzielnie reguły własności. `ProjectController::allowEdit()` wykorzystuje `created_by` jako właściciela projektu przy `core.edit.own`. Obiekt sportowy (`venue`) może wskazywać klub właściciela przez `owner_club_id`. Użytkownik zaakceptował odłożenie zasad odpowiedzialności za projekt do jego implementacji. Nie zmieniano kodu JoomLeague ani schematu Sportowiady.
+
+Korekta po próbie odczytu właścicieli: użytkownik otrzymał błąd MySQL `Unknown column 'leagues.owner_id'`. Asystent sprawdził późniejsze migracje i dokumentację lig: `2026_11_17_164034_remove_owner_from_leagues_table.php` usuwa `owner_id`, a rozdziały 41 i 42 dokumentują zatwierdzone odejście od właściciela ligi. Wcześniejsza propozycja blokady była błędna: oparto ją wyłącznie na migracji tworzącej tabelę, pomijając migrację usuwającą kolumnę. Aktualny model nie uzasadnia tej blokady. Należy usunąć dodany warunek i import modelu `League` z `DeleteUsers`, bez przywracania kolumny ani zmieniania bazy. W chwili odczytu błędny warunek nadal jest w kodzie; korekta i jej sprawdzenie pozostają do potwierdzenia. Wcześniejsze opisy w tym rozdziale zachowują przebieg pracy, a nie aktualną zasadę domenową.
+
+Po zgłoszeniu wykonania kroku asystent potwierdził w `DeleteUsers::handle()` warunek `League::query()->whereIn('owner_id', $userIds)->exists()` oraz rzucenie wyjątku z komunikatem `users.delete_league_owner_blocked`. Początkowo brakowało importu `use App\Models\League;`. Użytkownik uzupełnił import, a asystent potwierdził jego obecność odczytem pliku. Działanie tej blokady nie zostało jeszcze potwierdzone na stronie.
+
+W odpowiedzi na scenariusz zaznaczenia własnego konta razem z drugim użytkownikiem użytkownik przesłał kolejny zrzut. Ponownie widać komunikat o obecności własnego konta w wyborze. Potwierdza to prezentację odmowy w zgłoszonej próbie mieszanej; sam zrzut nie pokazuje licznika ani wszystkich zaznaczonych rekordów. Obecna metoda nadal nie wykonuje usuwania, więc ta próba nie weryfikuje jeszcze transakcyjnego wycofania zapisów.
+
+Asystent potwierdził odczytem, że `DeleteUsers::handle()` sprawdza uprawnienie `deleteAny` i obecność identyfikatora wykonującego operację w wyborze przez `in_array(..., true)`. Zrezygnowano ze zbędnego zapytania do bazy sprawdzającego tę obecność. Akcja Filamentu przekazuje identyfikatory przekształcone do `int`, przechwytuje `UserDeletionBlockedException` i pokazuje powiadomienie. Zamiast `disabled()` korzysta teraz z `using()`; po sprawdzeniu zawsze wywołuje `halt()`. Standardowe usuwanie zostało zastąpione, a metoda nadal nie zawiera usuwania rekordów.
+
+Użytkownik przesłał zrzut próby na stronie: widoczne jest powiadomienie „Nie można usunąć zaznaczonych użytkowników” z treścią „Zaznaczenie obejmuje Twoje konto. Żadne konto nie zostało usunięte.” Okno potwierdzenia pozostaje otwarte. Zrzut potwierdza pokazanie odmowy; nie stanowi osobnej kontroli bazy. Nagłówek okna „Usuń zaznaczone Użytkownicy” wymaga poprawy językowej; nie zawiera też jeszcze uzgodnionej liczby kont. Pozostałe blokady nie są zaimplementowane. Nie uruchamiano testów automatycznych tej logiki.
+
+
+Użytkownik poprosił o analizę możliwości wykorzystania checkboxów z listy dyscyplin w innych listach bez dublowania kodu. Przegląd zainstalowanego Filamentu 5.11.3 wykazał, że zaznaczanie zapewnia już tabela frameworka. W dyscyplinach włącza się ono przy widocznej akcji zbiorczej. Wspólna klasa `CatalogBulkActionGroup` dostosowuje menu „Działania” i przenosi je do istniejącego paska; nie implementuje checkboxów.
+
+W `app/Filament/Resources/Users/UserResource.php`, w metodzie `table()`, użytkownik dodał `->selectable()` przed `->columns(...)`. Użytkownik zgłosił wykonanie kroku słowem „gotowe”; asystent potwierdził obecność deklaracji odczytem kodu. Rozwiązanie korzysta z mechanizmu Filamentu i nie wymaga nowego komponentu, traita ani własnego JavaScriptu. Samo zaznaczanie nie wykonuje operacji na kontach.
+
+Użytkownik potwierdził słowem „Sukces” ręczną próbę obejmującą zaznaczenie pojedynczego wiersza i częściowy stan checkboxa nagłówka, zaznaczanie checkboxem nagłówka oraz wyczyszczenie wyboru. Wynik pochodzi od użytkownika, bez niezależnej obserwacji przeglądarki przez asystenta. Nie przekazano treści komunikatu ani liczby wybranych rekordów, więc nie potwierdzono dokładnego zakresu wyboru poza bieżącą stroną. Nie uruchamiano testów automatycznych tego kroku ani nie potwierdzono publikacji.
+
+Użytkownik potwierdził również wyczyszczenie wyboru w próbie: zaznaczenie jednego użytkownika, wyszukanie frazy wykluczającej go z wyników i wyczyszczenie wyszukiwania. Potwierdza to reset zaznaczenia przy zmianie wyszukiwania w sprawdzonym przepływie.
+
+W osobnej próbie użytkownik zaznaczył rekord, przeszedł na drugą stronę i wrócił na pierwszą. Po powrocie rekord pozostawał zaznaczony. Jest to potwierdzenie zachowania wyboru przy paginacji, a nie jego resetu. Następnie użytkownik zaznaczył dodatkowy rekord na drugiej stronie i potwierdził, że licznik pokazuje łącznie dwóch zaznaczonych użytkowników. Natywny mechanizm sumuje zatem jawne zaznaczenia z różnych stron. Obserwacja nie oznacza automatycznego zaznaczenia pozostałych stron ani zatwierdzenia docelowego zakresu operacji zbiorczej.
+
+Użytkownik potwierdził sukces czyszczenia tego wyboru: po użyciu kontrolki czyszczenia licznik znika lub pokazuje zero, a oba wcześniej wybrane konta są odznaczone, również po powrocie na pierwszą stronę. Wynik potwierdza ręcznie czyszczenie zaznaczeń z wielu stron.
+
+Po zaznaczeniu jednego użytkownika i zmianie liczby wyników na stronę użytkownik potwierdził, że zaznaczenie pozostało. Zmiana limitu zachowuje więc wybór w sprawdzonym przepływie; nie podano konkretnych wartości limitu ani osobnego wyniku kontroli licznika. Zachowanie przy sortowaniu pozostaje niesprawdzone.
+
+W próbie obsługi klawiaturą użytkownik potwierdził widoczny fokus checkboxa po przejściu klawiszem Tab oraz reakcję na Spację w scenariuszu zaznaczania i odznaczania użytkownika. Jest to ręczne potwierdzenie tej kontrolki, bez deklaracji pełnego audytu dostępności listy lub ukończenia #52.
+
+Asystent sprawdził zgłoszenia GitHub: otwarte #19 obejmuje integrację z operacją zbiorczą, otwarte #20 zakres wyboru wszystkich wyników, a otwarte #29 wspólny wzorzec list. Zamknięte #14 dokumentuje historyczne rozwiązanie legacy-admin. Propozycja w #29 przewiduje checkboxy przy dostępnych operacjach zbiorczych; jawne włączenie ich bez takiej operacji jest obecnym krokiem przygotowawczym i wymaga uwzględnienia przy dalszym uzgadnianiu wzorca. Nie dodano operacji ani pustego menu i nie uznano #19/#20/#29 za ukończone.

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Livewire\Livewire;
@@ -88,7 +89,43 @@ class FilamentUserTest extends TestCase
             ->assertOk()
             ->assertActionExists('create')
             ->assertActionVisible('create')
-            ->assertTableBulkActionDoesNotExist('delete')
-            ->assertDontSeeText('Działania');
+            ->assertActionVisible(TestAction::make('delete')->table()->bulk());
+    }
+
+    public function test_bulk_delete_removes_only_selected_users(): void
+    {
+        $administrator = $this->createPanelAdministrator();
+        $this->actingAs($administrator);
+        Filament::setCurrentPanel('panel');
+        $selected = User::factory()->count(2)->create();
+        $remaining = User::factory()->create();
+
+        Livewire::test(ListUsers::class)
+            ->selectTableRecords($selected->modelKeys())
+            ->callAction(TestAction::make('delete')->table()->bulk())
+            ->assertHasNoErrors();
+
+        foreach ($selected as $user) {
+            $this->assertModelMissing($user);
+        }
+        $this->assertModelExists($remaining);
+        $this->assertModelExists($administrator);
+    }
+
+    public function test_user_without_bulk_delete_permission_cannot_delete_users(): void
+    {
+        $administrator = $this->createPanelAdministrator();
+        $administrator->roles()->firstOrFail()->revokePermissionTo('DeleteAny:User');
+        $this->actingAs($administrator);
+        Filament::setCurrentPanel('panel');
+        $target = User::factory()->create();
+
+        Livewire::test(ListUsers::class)
+            ->assertActionHidden(TestAction::make('delete')->table()->bulk())
+            ->selectTableRecords([$target->getKey()])
+            ->call('mountAction', 'delete', [], ['table' => true, 'bulk' => true])
+            ->assertActionNotMounted();
+
+        $this->assertModelExists($target);
     }
 }
