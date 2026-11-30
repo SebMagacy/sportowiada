@@ -76,7 +76,8 @@ class UserResource extends Resource
             ])
             ->toolbarActions([
                 CatalogBulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->modalHeading(__('users.delete_selected_title')),
                 ]),
             ]);
     }

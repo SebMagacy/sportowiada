@@ -1,5 +1,17 @@
 # Praca ze zgłoszeniami GitHub
 
+## Prosty i zrozumiały kod
+
+- Najpierw sprawdź możliwości zainstalowanych frameworków, pakietów i istniejącego kodu projektu. Preferuj ich publiczne API oraz konfigurację zamiast własnej implementacji tego samego mechanizmu.
+- Wprowadzaj najmniejszą zmianę wystarczającą do uzgodnionego celu. Przykład: nagłówek potwierdzenia ustaw przez `modalHeading()` i tłumaczenia, zamiast tworzyć własne okno lub klasę akcji.
+- Własne klasy, serwisy, traity i abstrakcje dodawaj tylko wtedy, gdy rozwiązują konkretną potrzebę, której nie pokrywa istniejący mechanizm, albo usuwają rzeczywiste powielanie kodu. Wyjaśnij ich potrzebę przed proponowaniem implementacji.
+- Korzystaj z istniejących uprawnień zarządzanych przez role, Filament Shield i Spatie Laravel Permission. Dostęp do operacji sprawdzaj przez polityki Laravela i `can()`/Gate, a przypisania uprawnień konfiguruj przez istniejący system. Nie zastępuj tych uprawnień sprawdzaniem nazw ról ani równoległym systemem autoryzacji. Najpierw sprawdź konfigurację i rzeczywiste działanie gotowych mechanizmów. Dodatkowe reguły domenowe wprowadzaj tylko dla wyraźnie uzgodnionych wymagań, których istniejące uprawnienia nie wyrażają; wyjaśnij ich potrzebę i zachowaj autoryzację po stronie serwera.
+- Prowadź zmiany krok po kroku zgodnie z zasadami poniżej. Wyjaśniaj cel i działanie dodawanych linii oraz wskazuj, co zapewnia framework, a co jest własnym kodem aplikacji. Kod ma pozostać czytelny dla użytkownika.
+- Przed zaproponowaniem kodu i przed zakończeniem zmiany przeanalizuj go pod kątem „AI slop”: zbędnych abstrakcji, klas bez odpowiedzialności, powielania logiki frameworka, niepotrzebnych zapytań, martwego kodu, nieużywanych importów, pozostałości po porzuconych rozwiązaniach oraz komentarzy powtarzających kod. Sprawdź też, czy konfiguracja istniejącego mechanizmu nie rozwiązuje problemu prościej.
+- Oceniaj konkretne fragmenty i ich uzasadnienie, nie pochodzenie kodu ani samą liczbę linii. Zgłaszaj znalezione uproszczenia i ich wpływ na działanie. Nie usuwaj potrzebnych zabezpieczeń, walidacji ani testów tylko dla skrócenia kodu i nie rozszerzaj przeglądu w nieuzgodnioną refaktoryzację całej aplikacji.
+
+## Realizacja zgłoszenia
+
 Jedno issue traktujemy jako jeden etap pracy. Domyślnie realizujemy jedno zgłoszenie naraz, wybrane przez użytkownika.
 
 1. Przeczytaj aktualny opis issue i kryteria akceptacji. Sprawdź instrukcje projektu, status Git, kod i wersje zależności potrzebnych do zadania. Zachowaj istniejące zmiany.

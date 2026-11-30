@@ -3,6 +3,7 @@
 return [
 
     'create_title' => 'Add user',
+    'delete_selected_title' => 'Delete selected users',
     'first_name' => 'First name',
     'last_name' => 'Last name',
     'email' => 'Email',
