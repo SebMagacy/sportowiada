@@ -14,16 +14,18 @@ class AssignUserRolesAction
     public static function make(): Action
     {
         return Action::make('assignRoles')
-            ->label('Role')
-            ->modalHeading('Przypisz role użytkownikowi')
-            ->modalSubmitActionLabel('Zapisz')
+            ->label(__('users.roles'))
+            ->modalHeading(__('users.assign_roles.title'))
+            ->modalSubmitActionLabel(
+                __('filament-panels::resources/pages/edit-record.form.actions.save.label')
+            )
             ->authorize('assignRoles')
             ->fillForm(fn (User $record): array => [
                 'roles' => $record->roles()->pluck('name')->all(),
             ])
             ->schema([
                 Select::make('roles')
-                    ->label('Role')
+                    ->label(__('users.roles'))
                     ->multiple()
                     ->options(fn (): array => Role::query()
                         ->where('guard_name', 'web')
@@ -37,7 +39,7 @@ class AssignUserRolesAction
                 $record->syncRoles($data['roles'] ?? []);
 
                 Notification::make()
-                    ->title('Role użytkownika zostały zapisane')
+                    ->title(__('users.assign_roles.saved'))
                     ->success()
                     ->send();
             });

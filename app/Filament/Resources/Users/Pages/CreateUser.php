@@ -8,7 +8,6 @@ use Filament\Auth\Notifications\ResetPassword as ResetPasswordNotification;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
-use Filament\Support\Enums\Width;
 use Illuminate\Contracts\View\View as BladeView;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -20,8 +19,6 @@ use Throwable;
 class CreateUser extends CreateRecord
 {
     protected static string $resource = UserResource::class;
-
-    protected Width|string|null $maxContentWidth = Width::Full;
 
     protected ?bool $hasDatabaseTransactions = true;
 

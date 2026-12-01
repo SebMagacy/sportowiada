@@ -14,6 +14,10 @@ return [
     'email' => 'E-mail',
     'roles' => 'Role',
     'no_roles' => 'Brak ról',
+    'assign_roles' => [
+        'title' => 'Przypisz role użytkownikowi',
+        'saved' => 'Role użytkownika zostały zapisane',
+    ],
 
     'empty' => [
         'heading' => 'Brak użytkowników do wyświetlenia.',
