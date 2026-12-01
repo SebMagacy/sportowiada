@@ -11,11 +11,9 @@ class EditUser extends EditRecord
 {
     protected static string $resource = UserResource::class;
 
-    protected function getHeaderActions(): array
+    public function getTitle(): string
     {
-        return [
-            DeleteAction::make(),
-        ];
+        return __('users.edit_title');
     }
 
     public function getHeader(): BladeView
@@ -23,8 +21,10 @@ class EditUser extends EditRecord
         return view('filament.catalog-header');
     }
 
-    public function getTitle(): string
+    protected function getHeaderActions(): array
     {
-        return __('users.edit_title');
+        return [
+            DeleteAction::make(),
+        ];
     }
 }

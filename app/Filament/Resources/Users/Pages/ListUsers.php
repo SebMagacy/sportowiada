@@ -13,9 +13,9 @@ class ListUsers extends ListRecords
 {
     protected static string $resource = UserResource::class;
 
-    public function isCatalogEmpty(): bool
+    public function getHeader(): BladeView
     {
-        return ! UserResource::getEloquentQuery()->exists();
+        return view('filament.catalog-header');
     }
 
     public function content(Schema $schema): Schema
@@ -30,11 +30,6 @@ class ListUsers extends ListRecords
             ]);
     }
 
-    public function getHeader(): BladeView
-    {
-        return view('filament.catalog-header');
-    }
-
     protected function getHeaderActions(): array
     {
         return [
@@ -42,5 +37,10 @@ class ListUsers extends ListRecords
                 ->label(__('users.create_title')),
 
         ];
+    }
+
+    public function isCatalogEmpty(): bool
+    {
+        return ! UserResource::getEloquentQuery()->exists();
     }
 }

@@ -24,6 +24,16 @@ class CreateUser extends CreateRecord
 
     protected bool $passwordLinkSent = false;
 
+    public function getTitle(): string
+    {
+        return __('users.create_title');
+    }
+
+    public function getHeader(): BladeView
+    {
+        return view('filament.catalog-header');
+    }
+
     /**
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
@@ -50,6 +60,33 @@ class CreateUser extends CreateRecord
         $user->assignRole(Role::findOrCreate('user', 'web'));
 
         return $user;
+    }
+
+    protected function afterCreate(): void
+    {
+        $this->passwordLinkSent = false;
+
+        /** @var User $user */
+        $user = $this->getRecord();
+
+        DB::afterCommit(function () use ($user): void {
+            $this->passwordLinkSent = $this->sendPasswordSetupLink($user);
+        });
+    }
+
+    protected function getCreatedNotification(): ?Notification
+    {
+        $notification = Notification::make()
+            ->title(__('users.created'))
+            ->body(__(
+                $this->passwordLinkSent
+                    ? 'users.password_link_sent'
+                    : 'users.password_link_failed',
+            ));
+
+        return $this->passwordLinkSent
+            ? $notification->success()
+            : $notification->warning();
     }
 
     protected function getRedirectUrl(): string
@@ -80,42 +117,5 @@ class CreateUser extends CreateRecord
 
             return false;
         }
-    }
-
-    protected function afterCreate(): void
-    {
-        $this->passwordLinkSent = false;
-
-        /** @var User $user */
-        $user = $this->getRecord();
-
-        DB::afterCommit(function () use ($user): void {
-            $this->passwordLinkSent = $this->sendPasswordSetupLink($user);
-        });
-    }
-
-    protected function getCreatedNotification(): ?Notification
-    {
-        $notification = Notification::make()
-            ->title(__('users.created'))
-            ->body(__(
-                $this->passwordLinkSent
-                    ? 'users.password_link_sent'
-                    : 'users.password_link_failed',
-            ));
-
-        return $this->passwordLinkSent
-            ? $notification->success()
-            : $notification->warning();
-    }
-
-    public function getHeader(): BladeView
-    {
-        return view('filament.catalog-header');
-    }
-
-    public function getTitle(): string
-    {
-        return __('users.create_title');
     }
 }
