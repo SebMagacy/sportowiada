@@ -9,6 +9,7 @@ use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Support\Enums\Width;
+use Illuminate\Contracts\View\View as BladeView;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -109,5 +110,10 @@ class CreateUser extends CreateRecord
         return $this->passwordLinkSent
             ? $notification->success()
             : $notification->warning();
+    }
+
+    public function getHeader(): BladeView
+    {
+        return view('filament.catalog-header');
     }
 }

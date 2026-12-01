@@ -2,9 +2,11 @@
     <template x-teleport="#catalog-page-heading">
         <h1 class="fi-header-heading">
             @php
-                $navigationIcon = $this instanceof \Filament\Resources\Pages\Page
-                    ? $this::getResource()::getNavigationIcon()
-                    : $this::getNavigationIcon();
+                $navigationIcon = $this instanceof \Filament\Resources\Pages\EditRecord
+                    ? \Filament\Support\Icons\Heroicon::OutlinedPencilSquare
+                    : ($this instanceof \Filament\Resources\Pages\Page
+                        ? $this::getResource()::getNavigationIcon()
+                        : $this::getNavigationIcon());
             @endphp
 
             @if ($navigationIcon)

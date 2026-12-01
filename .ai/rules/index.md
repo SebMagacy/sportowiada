@@ -7,5 +7,6 @@ Przed planowaniem lub edycją przeczytaj wszystkie reguły, których globy pasuj
 | **/* | .ai/rules/dokumentowanie-krokow.md |
 | **/* | .ai/rules/praca-z-issue.md |
 | app/Http/Controllers/** | .ai/rules/controllers.md |
+| app/Filament/** | .ai/rules/views.md |
 | resources/js/** | .ai/rules/js.md |
 | resources/views/** | .ai/rules/views.md |

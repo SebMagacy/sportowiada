@@ -6,7 +6,6 @@ use App\Filament\Pages;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Login;
 use App\Filament\Pages\Register;
-use App\Filament\Resources\Users\Pages\CreateUser;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -55,10 +54,16 @@ class AdminPanelProvider extends PanelProvider
             ->registration(Register::class)
             ->passwordReset(Pages\RequestPasswordReset::class, Pages\ResetPassword::class)
             ->sidebarCollapsibleOnDesktop(
-                fn (): bool => ! original_request()->routeIs(CreateUser::getRouteName()),
+                fn (): bool => ! original_request()->routeIs(
+                    'filament.panel.resources.*.create',
+                    'filament.panel.resources.*.edit',
+                ),
             )
             ->navigation(
-                fn (): bool => ! original_request()->routeIs(CreateUser::getRouteName()),
+                fn (): bool => ! original_request()->routeIs(
+                    'filament.panel.resources.*.create',
+                    'filament.panel.resources.*.edit',
+                ),
             )
             ->sidebarWidth('15rem')
             ->maxContentWidth(Width::Full)

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Users\Pages;
 use App\Filament\Resources\Users\UserResource;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Contracts\View\View as BladeView;
 
 class EditUser extends EditRecord
 {
@@ -15,5 +16,10 @@ class EditUser extends EditRecord
         return [
             DeleteAction::make(),
         ];
+    }
+
+    public function getHeader(): BladeView
+    {
+        return view('filament.catalog-header');
     }
 }

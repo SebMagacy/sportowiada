@@ -9,6 +9,7 @@ use App\Models\Discipline;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Contracts\View\View as BladeView;
 
 class EditDiscipline extends EditRecord
 {
@@ -38,5 +39,10 @@ class EditDiscipline extends EditRecord
                     }
                 }),
         ];
+    }
+
+    public function getHeader(): BladeView
+    {
+        return view('filament.catalog-header');
     }
 }
