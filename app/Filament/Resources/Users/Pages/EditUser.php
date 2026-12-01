@@ -22,4 +22,9 @@ class EditUser extends EditRecord
     {
         return view('filament.catalog-header');
     }
+
+    public function getTitle(): string
+    {
+        return __('users.edit_title');
+    }
 }

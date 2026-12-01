@@ -3,19 +3,23 @@
 return [
     'model_label' => 'user',
     'plural_model_label' => 'Users',
+
+    'create_title' => 'Add user',
+    'edit_title' => 'Edit user',
+    'delete_selected_title' => 'Delete selected users',
+
+    'first_name' => 'First name',
+    'last_name' => 'Last name',
     'full_name' => 'Full name',
+    'email' => 'Email',
     'roles' => 'Roles',
     'no_roles' => 'No roles',
 
-    'create_title' => 'Add user',
-    'delete_selected_title' => 'Delete selected users',
-    'first_name' => 'First name',
-    'last_name' => 'Last name',
-    'email' => 'Email',
     'empty' => [
         'heading' => 'No users to display.',
         'description' => 'Users will appear here. Authorized users can assign roles that determine access to panel features.',
     ],
+
     'created' => 'The user account has been created.',
     'password_link_sent' => 'A link to set the password has been sent.',
     'password_link_failed' => 'The link to set the password could not be sent. The user can use the “Forgot password” option.',

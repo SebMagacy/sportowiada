@@ -116,4 +116,9 @@ class CreateUser extends CreateRecord
     {
         return view('filament.catalog-header');
     }
+
+    public function getTitle(): string
+    {
+        return __('users.create_title');
+    }
 }
