@@ -64,3 +64,4 @@ Zacznij od [bieżącego kontekstu](00-kontekst-projektu.md). Starsze rozdziały 
 - [49. Reset hasła użytkownika witryny — issue #49](49-reset-hasla-uzytkownika-witryny.md)
 - [50. Użytkownicy: pasek akcji listy i operacja zbiorcza — issue #19](50-uzytkownicy-pasek-akcji-i-operacja-zbiorcza.md)
 - [51. Stabilny nagłówek i sterowanie sidebarem panelu — issue #55](51-stabilny-naglowek-i-sidebar-panelu.md)
+- [52. Wspólne nagłówki stron tworzenia i edycji — issue #57](52-naglowki-formularzy-panelu.md)
