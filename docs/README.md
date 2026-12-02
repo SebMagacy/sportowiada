@@ -65,3 +65,4 @@ Zacznij od [bieżącego kontekstu](00-kontekst-projektu.md). Starsze rozdziały 
 - [50. Użytkownicy: pasek akcji listy i operacja zbiorcza — issue #19](50-uzytkownicy-pasek-akcji-i-operacja-zbiorcza.md)
 - [51. Stabilny nagłówek i sterowanie sidebarem panelu — issue #55](51-stabilny-naglowek-i-sidebar-panelu.md)
 - [52. Wspólne nagłówki stron tworzenia i edycji — issue #57](52-naglowki-formularzy-panelu.md)
+- [53. Pasek akcji formularza tworzenia użytkownika — issue #59](53-pasek-akcji-tworzenia-uzytkownika.md)

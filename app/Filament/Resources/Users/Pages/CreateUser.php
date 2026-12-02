@@ -34,6 +34,20 @@ class CreateUser extends CreateRecord
         return view('filament.catalog-header');
     }
 
+    protected function getHeaderActions(): array
+    {
+        return [
+            $this->getCreateFormAction()->formId('form'),
+            ...($this->canCreateAnother() ? [$this->getCreateAnotherFormAction()] : []),
+            $this->getCancelFormAction(),
+        ];
+    }
+
+    protected function getFormActions(): array
+    {
+        return [];
+    }
+
     /**
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
