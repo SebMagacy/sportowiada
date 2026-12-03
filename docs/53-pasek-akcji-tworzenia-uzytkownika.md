@@ -99,3 +99,14 @@ Na wyraźne zlecenie użytkownika asystent dodał 6 metod do `tests/Feature/Fila
 Użytkownik ustalił: lokalnie tylko pojedynczy test blokady; pełny zestaw na GitHub. Początkowe uruchomienie całego pliku przerwano bez raportu po tej dyspozycji. Pierwszą próbę pojedynczego testu zablokował odczyt `vendor/autoload.php`; po ponowieniu z szerszym dostępem test `test_save_without_update_permission_is_hidden_and_cannot_create_account` przeszedł: **1 passed, 8 assertions, 18.967 s**. Pozostałe nowe przypadki nie zostały uruchomione lokalnie i oczekują na GitHub Actions. Nie przypisujemy im jeszcze wyniku zaliczenia.
 
 Po przygotowaniu testów asystent uruchomił Pint dla zmienionych plików: `passed`. Użytkownik uruchomił `vendor/bin/phpstan analyse --no-progress --memory-limit=1G`: `[OK] No errors`. Asystent przejrzał zmianę aplikacji i tłumaczeń, potwierdził zachowanie istniejącej logiki tworzenia oraz brak błędów w `git diff --check`. Te wyniki dotyczą bieżących zmian z nową akcją i testami; wynik pełnej suity na GitHub pozostaje do potwierdzenia po publikacji.
+
+## Publikacja wariantów zapisu
+
+Użytkownik utworzył commit `cb6442b` (Refs #59); GrumPHP uruchomił PHPStan poprawnie. Asystent sprawdził następnie lokalny stan: `HEAD` i `origin/main` wskazują `cb6442bf5e76a9bfa673791b273e3b48e5ed2502`, katalog roboczy był czysty. Odczyt GitHub nie wykazał przebiegu `push` ani `workflow_dispatch` dla tego commita w chwili sprawdzenia. Workflow „Próba testów Laravel” ma wyłącznie ręczny wyzwalacz `workflow_dispatch`, więc sam push go nie uruchamia. Pełne testy nadal oczekują na ręczne uruchomienie. Ten wpis dokumentacji dodano po commicie i pozostaje lokalną zmianą.
+
+## Wynik pełnej suity na GitHub i poprawka testu
+
+Użytkownik przekazał wynik dla opublikowanego kodu: **1 failed, 2 skipped, 238 passed, 1562 assertions**, czas 55.39 s. Nie przeszedł nowy test dodawania kolejnego bez prawa edycji: pole `first_name` nadal zawierało „Anna” zamiast pustego stanu.
+
+Asystent ustalił przyczynę w teście: `callAction('createAnother')` uruchamia mechanizm montowanych akcji, podczas gdy standardowa akcja Filamentu ma `action('createAnother')` jako nazwę metody Livewire. W lokalnym vendor `HasAction::getActionFunction()` zwraca callback tylko dla Closure; przycisk ze stringiem kieruje kliknięcie do metody Livewire. Poprawiono wyłącznie test na `call('createAnother')`, pozostawiając asercje resetu formularza, zapisu i wysyłki. Nie zmieniono aplikacji ani vendor. Próba uruchomienia poprawionego testu przez asystenta została przerwana przed uzyskaniem wyniku; użytkownik następnie uruchomił tylko poprawiony test i potwierdził **1 passed, 14 assertions**, czas 3.84 s. Pełna suita po poprawce nadal oczekuje na ponowienie na GitHub.
+

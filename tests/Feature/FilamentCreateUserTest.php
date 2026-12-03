@@ -306,7 +306,7 @@ class FilamentCreateUserTest extends TestCase
 
         Livewire::test(CreateUser::class)
             ->fillForm($this->validData())
-            ->callAction('createAnother')
+            ->call('createAnother')
             ->assertHasNoFormErrors()
             ->assertNoRedirect()
             ->assertFormSet(['first_name' => null, 'last_name' => null, 'email' => null])
