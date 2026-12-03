@@ -6,6 +6,9 @@ return [
 
     'create_title' => 'Add user',
     'edit_title' => 'Edit user',
+    'apply' => 'Save',
+    'save_and_close' => 'Save and close',
+    'save_and_create_another' => 'Save and add another',
     'delete_selected_title' => 'Delete selected users',
 
     'first_name' => 'First name',

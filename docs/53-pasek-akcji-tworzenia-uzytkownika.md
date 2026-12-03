@@ -55,9 +55,47 @@ Asystent utworzył ten rozdział i odnośnik w `docs/README.md`. Użytkownik wyk
 
 ## Testy istniejącej logiki tworzenia
 
-Użytkownik uruchomił przez PHP 8.5.12 polecenie `artisan test --compact tests/Feature/FilamentCreateUserTest.php`. Wynik: **15 passed, 133 assertions**, czas 186.57 s. Jest to wynik istniejących testów tworzenia, uzupełniający ręczne próby paska; nie potwierdza jeszcze przyszłej akcji „Zastosuj” ani pełnej suity. Użytkownik uruchomił `vendor/bin/pint --dirty --format agent`; wynik: `passed`. Asystent ponownie przejrzał diff aplikacji: zmiana obejmuje wyłącznie dwie metody rozmieszczenia standardowych akcji; logika tworzenia pozostaje bez zmian. `git diff --check` nie zgłosił błędów białych znaków w śledzonych zmianach. Użytkownik uruchomił `vendor/bin/phpstan analyse --no-progress --memory-limit=1G`; wynik: `[OK] No errors`. Kontrola przy commicie oraz publikacja pozostają do potwierdzenia.
+Użytkownik uruchomił przez PHP 8.5.12 polecenie `artisan test --compact tests/Feature/FilamentCreateUserTest.php`. Wynik: **15 passed, 133 assertions**, czas 186.57 s. Jest to wynik istniejących testów tworzenia, uzupełniający ręczne próby paska; nie potwierdza jeszcze przyszłej akcji „Zastosuj” ani pełnej suity. Użytkownik uruchomił `vendor/bin/pint --dirty --format agent`; wynik: `passed`. Asystent ponownie przejrzał diff aplikacji: zmiana obejmuje wyłącznie dwie metody rozmieszczenia standardowych akcji; logika tworzenia pozostaje bez zmian. `git diff --check` nie zgłosił błędów białych znaków w śledzonych zmianach. Użytkownik uruchomił `vendor/bin/phpstan analyse --no-progress --memory-limit=1G`; wynik: `[OK] No errors`. Użytkownik utworzył commit `1678178` (Refs #59); GrumPHP uruchomił PHPStan z wynikiem poprawnym. Następnie użytkownik potwierdził push `eb485bb..1678178 main -> main`. Asystent sprawdził po publikacji: katalog roboczy czysty i `main...origin/main`. Ten zapis wyniku publikacji dodano później lokalnie, więc nie jest częścią commita `1678178`. Nie sprawdzono jeszcze wyniku CI dla tego commita.
 
 ## Uzgodnienie następnego kroku
 
 Użytkownik zaakceptował ukrywanie przyszłej akcji „Zastosuj” przed osobami bez prawa edycji użytkowników. Implementacja pozostaje niewykonana. Przed jej rozpoczęciem użytkownik zdecydował opublikować dotychczasowe przeniesienie akcji i dokumentację na GitHub. Jest to częściowa realizacja #59, bez zamykania zgłoszenia.
 
+
+## Krok 2 — wykonany: etykieta zapisu z powrotem do listy
+
+03.12.2026 użytkownik dodał klucz `users.save_and_close` w `lang/pl/users.php` („Zapisz i zamknij”) i `lang/en/users.php` („Save and close”). W `CreateUser::getHeaderActions()` standardowa akcja tworzenia otrzymała `->label(__('users.save_and_close'))`, zachowując `formId('form')`. Asystent potwierdził kod odczytem; użytkownik potwierdził pełny sukces ręcznej próby obu języków, położenie akcji nad polami i brak dolnego duplikatu. Zmiana dotyczy etykiety, bez nowej logiki zapisu. Wcześniejsze testy i kontrole dotyczą wersji sprzed tej zmiany; nie uruchamiano ich ponownie na tym kroku.
+
+## Krok 3 — wykonany: etykieta dodawania kolejnego
+
+Użytkownik dodał `users.save_and_create_another` w PL („Zapisz i dodaj kolejnego”) i EN („Save and add another”), a standardowej akcji `getCreateAnotherFormAction()` przypisał tę etykietę przez `label()`. Asystent potwierdził kod odczytem; użytkownik potwierdził pełny sukces ręcznej próby etykiet PL/EN. Mechanizm `createAnother` pozostał bez zmian. Następny krok to implementacja „Zastosuj”; jej działanie nie zostało jeszcze wdrożone ani sprawdzone.
+
+## Krok 4 — implementacja „Zapisz”, działanie do sprawdzenia
+
+Użytkownik wdrożył akcję o technicznej nazwie `apply` i zmienił jej uzgodnioną etykietę z „Zastosuj” na „Zapisz” / „Save”. Nazwy mają tworzyć spójny zestaw z „Zapisz i zamknij” oraz „Zapisz i dodaj kolejnego”. Istniejący klucz tłumaczenia to `users.apply`.
+
+Asystent potwierdził odczytem import `Action`, chronioną flagę `$redirectToEdit`, akcję wywołującą standardowe `create()` i zerowanie flagi w `finally`. `getRedirectUrl()` wybiera edycję, jeśli flaga jest ustawiona, rekord istnieje i `UserResource::canEdit($record)` pozwala na edycję; pozostałe przypadki prowadzą do listy. Przed zapisem akcja korzysta z `authorize(fn (): bool => UserResource::canEdit(new User))`; obecna polityka sprawdza samo `Update:User`. Nie skopiowano logiki zapisu Filamentu.
+
+Użytkownik potwierdził wygląd etykiet „Zapisz” / „Save”. Nie traktujemy tego jako potwierdzenia zapisu nową akcją, jej walidacji ani ukrywania i blokowania bez prawa edycji. Te próby i znaczące testy nowego zachowania pozostają do wykonania. Wyniki testów wcześniejszego commita nie obejmują tej implementacji.
+
+## Walidacja nowej akcji — sprostowanie i wynik
+
+Użytkownik wyjaśnił, że wcześniejszy komunikat utworzenia konta pojawił się po wpisaniu danych, więc nie dowodził ominięcia walidacji pustego formularza. Następnie przekazał zrzut strony tworzenia z pustymi polami i błędami wymaganych pól imienia, nazwiska oraz e-maila, bez widocznego komunikatu sukcesu. Zrzut potwierdza wynik próby walidacji w interfejsie; nie sprawdzano osobno bazy danych. Nie stwierdzono na tej podstawie błędu wymagającego poprawki. Użytkownik następnie potwierdził pełny sukces próby z poprawnymi danymi: „Zapisz” tworzy konto, pokazuje komunikat wyniku i otwiera edycję utworzonego użytkownika, z tytułem „Edytuj użytkownika”, adresem kończącym się `/edit` i zapisanymi danymi. Użytkownik potwierdził również próbę zmiany wariantu zapisu: po kliknięciu „Zapisz” na pustym formularzu i błędach walidacji, bez odświeżenia uzupełnił dane i wybrał „Zapisz i zamknij”. Konto zostało utworzone, a przekierowanie prowadziło do listy, zgodnie z wybranym wariantem. Wynik próby widoczności bez prawa edycji opisano poniżej; blokowanie niedozwolonego wywołania po stronie serwera wymaga pokrycia testem.
+
+
+## Próba bez prawa edycji — przyczyna wyjaśniona, ukrywanie potwierdzone
+
+Użytkownik skonfigurował rolę `panel_user`; na zrzucie sekcji Użytkownik zaznaczone są podgląd listy i tworzenie, a edycja jest wyłączona. Następny zrzut formularza na koncie testowym (inicjały PK) nadal pokazuje „Zapisz”. Nie potwierdzono poprawnego ukrywania akcji. Odczyt kodu potwierdza istniejące `authorize()` i politykę opartą na `Update:User`; Filament uwzględnia wynik autoryzacji przy widoczności. Użytkownik pokazał przypisanie wyłącznie roli `panel_user` kontu 44. Następnie wykonał odczyt przez Tinker: rola, efektywne uprawnienie konta i polityka zwróciły `true` dla edycji. Użytkownik wyjaśnił, że nie zapisał zmiany roli. Po zapisaniu potwierdził poprawne działanie próby: „Zapisz” jest ukryte, pozostałe trzy akcje widoczne. Przyczyną była niezapisana konfiguracja, nie błąd kodu; nie wprowadzano poprawki. Nie wykonano jeszcze testu wymuszonego wywołania niedozwolonej akcji po stronie serwera.
+
+
+## Zapis bez prawa edycji — potwierdzony ręcznie
+
+Użytkownik na koncie testowym bez `Update:User` potwierdził pełny sukces próby „Zapisz i zamknij”: konto zostało utworzone, pojawił się komunikat wyniku, nastąpił powrót do listy użytkowników. Ograniczenie nowej akcji „Zapisz” nie blokuje dozwolonego tworzenia. Automatyczne pokrycie nowej akcji i jej autoryzacji pozostaje do uzupełnienia.
+
+## Automatyczne testy nowego zachowania — przygotowane przez asystenta
+
+Na wyraźne zlecenie użytkownika asystent dodał 6 metod do `tests/Feature/FilamentCreateUserTest.php`: zapis i przekierowanie do edycji na koncie panelowym z prawem edycji; odrzucenie pustego formularza bez zapisu i wysyłki; powrót do listy po zmianie wariantu zapisu po błędzie; ukrywanie i blokada bezpośredniego montowania akcji bez prawa edycji; dozwolone tworzenie z powrotem do listy bez prawa edycji; dozwolone tworzenie kolejnego z wyczyszczeniem formularza bez prawa edycji. Dwa ostatnie warianty mają osobne testy, bo różnią się wynikiem. Wspólny lokalny helper tworzy konto `panel_user` z prawem listy i tworzenia. Wysyłka powiadomień jest izolowana przez fake; testy sprawdzają bazę i odpowiednie skutki uboczne.
+
+Użytkownik ustalił: lokalnie tylko pojedynczy test blokady; pełny zestaw na GitHub. Początkowe uruchomienie całego pliku przerwano bez raportu po tej dyspozycji. Pierwszą próbę pojedynczego testu zablokował odczyt `vendor/autoload.php`; po ponowieniu z szerszym dostępem test `test_save_without_update_permission_is_hidden_and_cannot_create_account` przeszedł: **1 passed, 8 assertions, 18.967 s**. Pozostałe nowe przypadki nie zostały uruchomione lokalnie i oczekują na GitHub Actions. Nie przypisujemy im jeszcze wyniku zaliczenia.
+
+Po przygotowaniu testów asystent uruchomił Pint dla zmienionych plików: `passed`. Użytkownik uruchomił `vendor/bin/phpstan analyse --no-progress --memory-limit=1G`: `[OK] No errors`. Asystent przejrzał zmianę aplikacji i tłumaczeń, potwierdził zachowanie istniejącej logiki tworzenia oraz brak błędów w `git diff --check`. Te wyniki dotyczą bieżących zmian z nową akcją i testami; wynik pełnej suity na GitHub pozostaje do potwierdzenia po publikacji.

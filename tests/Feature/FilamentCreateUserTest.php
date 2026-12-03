@@ -199,6 +199,140 @@ class FilamentCreateUserTest extends TestCase
         Notification::assertNothingSent();
     }
 
+    public function test_save_creates_account_and_opens_its_edit_form(): void
+    {
+        $creator = $this->createUserCreator();
+        $creator->givePermissionTo(Permission::findOrCreate('Update:User', 'web'));
+        $this->actingAs($creator);
+        Notification::fake();
+
+        $page = Livewire::test(CreateUser::class)
+            ->fillForm($this->validData())
+            ->callAction('apply')
+            ->assertHasNoFormErrors()
+            ->assertNotified(Toast::make()->title(__('users.created'))
+                ->body(__('users.password_link_sent'))->success());
+
+        $created = User::where('email', 'nowe.konto@example.test')->sole();
+        $page->assertRedirect(UserResource::getUrl('edit', ['record' => $created]));
+        $this->assertDatabaseCount('users', 2);
+        $this->assertSame($creator->id, $created->created_by);
+        $this->assertSame($creator->id, $created->updated_by);
+        $this->assertSame(['user'], $created->getRoleNames()->all());
+        Notification::assertSentToOnce($created, ResetPasswordNotification::class);
+    }
+
+    public function test_save_rejects_empty_form_without_creating_account_or_sending_link(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        Notification::fake();
+
+        Livewire::test(CreateUser::class)
+            ->fillForm(['first_name' => '', 'last_name' => '', 'email' => ''])
+            ->callAction('apply')
+            ->assertHasFormErrors([
+                'first_name' => 'required',
+                'last_name' => 'required',
+                'email' => 'required',
+            ])
+            ->assertNoRedirect();
+
+        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('password_reset_tokens', 0);
+        Notification::assertNothingSent();
+    }
+
+    public function test_save_and_close_returns_to_list_after_save_validation_failure(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        Notification::fake();
+
+        Livewire::test(CreateUser::class)
+            ->fillForm(['first_name' => '', 'last_name' => '', 'email' => ''])
+            ->callAction('apply')
+            ->assertHasFormErrors(['first_name', 'last_name', 'email'])
+            ->fillForm($this->validData())
+            ->call('create')
+            ->assertHasNoFormErrors()
+            ->assertRedirect(UserResource::getUrl('index'));
+
+        $created = User::where('email', 'nowe.konto@example.test')->sole();
+        $this->assertDatabaseCount('users', 2);
+        Notification::assertSentToOnce($created, ResetPasswordNotification::class);
+    }
+
+    public function test_save_without_update_permission_is_hidden_and_cannot_create_account(): void
+    {
+        $this->actingAs($this->createUserCreator());
+        Notification::fake();
+
+        Livewire::test(CreateUser::class)
+            ->fillForm($this->validData())
+            ->assertActionHidden('apply')
+            ->call('mountAction', 'apply')
+            ->assertActionNotMounted()
+            ->assertNoRedirect();
+
+        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('password_reset_tokens', 0);
+        Notification::assertNothingSent();
+    }
+
+    public function test_creator_without_update_permission_can_save_and_close(): void
+    {
+        $creator = $this->createUserCreator();
+        $this->actingAs($creator);
+        Notification::fake();
+
+        Livewire::test(CreateUser::class)
+            ->fillForm($this->validData())
+            ->call('create')
+            ->assertHasNoFormErrors()
+            ->assertRedirect(UserResource::getUrl('index'))
+            ->assertNotified(Toast::make()->title(__('users.created'))
+                ->body(__('users.password_link_sent'))->success());
+
+        $created = User::where('email', 'nowe.konto@example.test')->sole();
+        $this->assertDatabaseCount('users', 2);
+        $this->assertSame($creator->id, $created->created_by);
+        Notification::assertSentToOnce($created, ResetPasswordNotification::class);
+    }
+
+    public function test_creator_without_update_permission_can_save_and_add_another(): void
+    {
+        $creator = $this->createUserCreator();
+        $this->actingAs($creator);
+        Notification::fake();
+
+        Livewire::test(CreateUser::class)
+            ->fillForm($this->validData())
+            ->callAction('createAnother')
+            ->assertHasNoFormErrors()
+            ->assertNoRedirect()
+            ->assertFormSet(['first_name' => null, 'last_name' => null, 'email' => null])
+            ->assertNotified(Toast::make()->title(__('users.created'))
+                ->body(__('users.password_link_sent'))->success());
+
+        $created = User::where('email', 'nowe.konto@example.test')->sole();
+        $this->assertDatabaseCount('users', 2);
+        $this->assertSame($creator->id, $created->created_by);
+        Notification::assertSentToOnce($created, ResetPasswordNotification::class);
+    }
+
+    private function createUserCreator(): User
+    {
+        $role = Role::findOrCreate('panel_user', 'web');
+
+        foreach (['ViewAny:User', 'Create:User'] as $permission) {
+            $role->givePermissionTo(Permission::findOrCreate($permission, 'web'));
+        }
+
+        $user = User::factory()->create();
+        $user->assignRole($role);
+
+        return $user;
+    }
+
     /** @return array<string, string> */
     private function validData(): array
     {

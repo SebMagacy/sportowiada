@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
+use Filament\Actions\Action;
 use Filament\Auth\Notifications\ResetPassword as ResetPasswordNotification;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
@@ -24,6 +25,8 @@ class CreateUser extends CreateRecord
 
     protected bool $passwordLinkSent = false;
 
+    protected bool $redirectToEdit = false;
+
     public function getTitle(): string
     {
         return __('users.create_title');
@@ -37,8 +40,25 @@ class CreateUser extends CreateRecord
     protected function getHeaderActions(): array
     {
         return [
-            $this->getCreateFormAction()->formId('form'),
-            ...($this->canCreateAnother() ? [$this->getCreateAnotherFormAction()] : []),
+            Action::make('apply')
+                ->label(__('users.apply'))
+                ->authorize(fn (): bool => UserResource::canEdit(new User))
+                ->action(function (): void {
+                    $this->redirectToEdit = true;
+
+                    try {
+                        $this->create();
+                    } finally {
+                        $this->redirectToEdit = false;
+                    }
+                }),
+            $this->getCreateFormAction()
+                ->label(__('users.save_and_close'))
+                ->formId('form'),
+            ...($this->canCreateAnother() ? [
+                $this->getCreateAnotherFormAction()
+                    ->label(__('users.save_and_create_another')),
+            ] : []),
             $this->getCancelFormAction(),
         ];
     }
@@ -105,7 +125,17 @@ class CreateUser extends CreateRecord
 
     protected function getRedirectUrl(): string
     {
-        return $this->getResource()::getUrl('index');
+        $record = $this->getRecord();
+
+        if (
+            $this->redirectToEdit
+            && $record !== null
+            && UserResource::canEdit($record)
+        ) {
+            return UserResource::getUrl('edit', ['record' => $record]);
+        }
+
+        return UserResource::getUrl('index');
     }
 
     protected function sendPasswordSetupLink(User $user): bool
