@@ -42,3 +42,6 @@ jobs:
             exit 1
           fi
           echo "Brak kolizji."
+          
+      - name: Wielkość liter w odwołaniach do widoków
+        run: php .github/scripts/audyt-widokow.php
