@@ -67,3 +67,4 @@ Zacznij od [bieżącego kontekstu](00-kontekst-projektu.md). Starsze rozdziały 
 - [52. Wspólne nagłówki stron tworzenia i edycji — issue #57](52-naglowki-formularzy-panelu.md)
 - [53. Pasek akcji formularza tworzenia użytkownika — issue #59](53-pasek-akcji-tworzenia-uzytkownika.md)
 - [54. Język panelu zapisany przy użytkowniku — issue #60](54-jezyk-panelu-uzytkownika.md)
+- [55. Pomoc w widoku „Dodaj użytkownika” – issue #61](55-pomoc-widoku-dodawania-uzytkownika.md)
