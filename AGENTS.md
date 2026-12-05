@@ -66,7 +66,9 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 ## Project Rules
 
-- This project contains committed, area-grouped rules in `.ai/rules` when that directory exists, including path-scoped framework guidelines under `.ai/rules/boost`. Before you enter plan mode or create/edit any file, you MUST first: open @.ai/rules/index.md (it maps file globs to rule files), read every rule file whose globs cover the path(s) in scope, and run `grep -rin 'keyword' .ai/rules` to catch what a path match alone misses. Do not write code until you have read and are following every matching rule. If `.ai/rules` does not exist, continue without it.
+- When planning or editing specific files, use `.ai/rules/index.md` if it exists. Read and follow the rules that apply to the paths in scope.
+- Search `.ai/rules` by topic only when the index does not resolve a question relevant to the task.
+- For a design discussion, consult project rules only when the answer depends on a project convention.
 
 ## Artisan
 
@@ -155,3 +157,68 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+## Współpraca Codexa i Claude’a
+
+Sebastian może rozpocząć zadanie z jednym asystentem i kontynuować je
+z drugim. Wspólnym miejscem ustaleń dotyczących zadania jest jego issue
+na GitHubie. Przy pracy nad kodem wskaż również odpowiednią gałąź lub PR.
+
+### Projektowanie
+
+Gdy Sebastian prosi o opinię, ocenę pomysłu lub propozycję rozwiązania,
+pozostań przy projektowaniu. Rozpocznij implementację, gdy o nią poprosi.
+
+W issue zapisuj krótko decyzje zaakceptowane przez Sebastiana, które
+wpływają na dalszą pracę. Otwarte propozycje oznacz jako propozycje.
+Dzięki temu drugi asystent może przejąć zadanie również wtedy, gdy sesja
+zakończy się przed przygotowaniem notatki o przekazaniu.
+
+### Przejmowanie zadania
+
+Gdy Sebastian prosi o kontynuację wskazanego issue:
+
+1. Przeczytaj opis issue, najnowszy komentarz z nagłówkiem „Przekazanie”
+   oraz komentarze dodane po nim.
+2. Jeśli zadanie obejmuje kod, sprawdź wskazaną gałąź lub PR. Przy pracy
+   lokalnej sprawdź także bieżącą gałąź i zmiany przez `git status`.
+   Użyj `git fetch`, gdy potrzebujesz aktualnego stanu z GitHuba.
+3. Zacznij od następnego kroku wskazanego w notatce, uwzględniając
+   późniejsze decyzje Sebastiana. Do starszych komentarzy, dokumentów
+   w `docs/adr/` i dodatkowych plików sięgaj w miarę potrzeb.
+
+Jeśli brakuje notatki „Przekazanie”, ustal stan zadania z opisu issue,
+ostatnich ustaleń i dostępnych zmian w kodzie. We wspólnej kopii lokalnej
+uwzględnij również niezacommitowane zmiany. Jeśli kolejny krok jest jasny,
+kontynuuj. Jeśli brakuje decyzji Sebastiana, zapytaj o tę konkretną kwestię.
+
+Bezpośrednia prośba Sebastiana o przejęcie zadania ma pierwszeństwo
+przed wcześniejszym komentarzem „biorę”.
+
+### Przekazywanie zadania
+
+Gdy Sebastian pisze „przekaż zadanie”, dodaj w bieżącym issue jeden krótki
+komentarz według poniższego wzoru. Przekazanie może nastąpić na etapie
+projektowania, implementacji lub diagnozowania błędu.
+
+Podaj faktyczne wyniki dotychczasowych sprawdzeń. Jeśli test się nie
+powiódł, wskaż test i objaw. Jeśli ważne sprawdzenie pozostało do wykonania,
+zapisz je jako otwarte. Samo przekazanie nie wymaga uruchamiania pełnego
+zestawu testów.
+
+Jeśli nie masz dostępu do zapisu w issue, podaj Sebastianowi gotową
+notatkę do wklejenia.
+
+```markdown
+## Przekazanie
+
+- **Od / do:** [Codex → Claude lub Claude → Codex]
+- **Ustalono lub wykonano:** [najważniejsze decyzje i stan pracy]
+- **Kod:** [PR lub gałąź, istotne pliki, ewentualne zmiany tylko lokalne]
+- **Sprawdzono:** [wykonane sprawdzenia i wyniki]
+- **Otwarte kwestie:** [pozostałe decyzje, błędy lub sprawdzenia]
+- **Następny krok:** [jedna konkretna czynność]
+```
+
+Przy przekazaniu samego projektu lub konsultacji pomiń pola, które
+nie mają zastosowania.
