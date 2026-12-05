@@ -6,7 +6,7 @@
 
 ## Aktualny status po weryfikacji asystenta
 
-Mechanizm języka PL/EN/DE działa w uzgodnionym zakresie panelu. Ręczne próby użytkownika opisano poniżej. Końcowy zestaw automatyczny: 29 testów i 103 asercje zakończone sukcesem; PHPStan 0 błędów; formatowanie wykonane. Dodano testy w tests/Feature/FilamentPanelLocaleTest.php. Pozostałe tłumaczenia odłożone decyzją użytkownika do porządkowania widoków; nie deklarujemy pełnego DE. Brak commita, push i zamknięcia #60. Starsze sekcje dokumentują stan na danym kroku i nie zastępują tego statusu.
+Mechanizm języka PL/EN/DE działa w uzgodnionym zakresie panelu. Ręczne próby użytkownika opisano poniżej. Końcowy zestaw automatyczny: 29 testów i 103 asercje zakończone sukcesem; PHPStan 0 błędów; formatowanie wykonane. Dodano testy w tests/Feature/FilamentPanelLocaleTest.php. Pozostałe tłumaczenia odłożone decyzją użytkownika do porządkowania widoków; nie deklarujemy pełnego DE. Kod #60 opublikowano w commicie 1806e61; issue pozostaje otwarte. Starsze sekcje dokumentują stan na danym kroku i nie zastępują tego statusu.
 
 ## Wykonane: przygotowanie migracji
 
@@ -168,7 +168,13 @@ Pierwsza próba uruchomienia nie doszła do testów z powodu odczytu vendor/auto
 
 Analiza PHPStan aplikacji zakończona: **0 błędów**. Wymagany `pint --dirty --format agent` uporządkował wyłącznie końce linii w niemieckich plikach panel/roles/users i nowym teście oraz końcową pustą linię users.php. Formatter nie zmienił plików #59. `git diff --check` nie zgłosił błędów. Przegląd kodu nie wykazał potrzeby nowych klas, pakietów ani kopiowania vendor. Nie zmieniano logiki aplikacji w tym kroku.
 
-Po formatowaniu końcowy zestaw obejmujący nowy test preferencji oraz istniejące FilamentPanelAccessTest i PublicHomeTest zakończył się wynikiem **29 passed, 103 assertions, 163.511 s**, kod wyjścia 0. Wynik pochodzi z uruchomienia asystenta. Nie uruchomiono całej pozostałej suite ani produkcyjnego builda. Nie wykonano commita, push ani zamknięcia issue; pełne DE odłożone zgodnie z decyzją użytkownika.
+Po formatowaniu końcowy zestaw obejmujący nowy test preferencji oraz istniejące FilamentPanelAccessTest i PublicHomeTest zakończył się wynikiem **29 passed, 103 assertions, 163.511 s**, kod wyjścia 0. Wynik pochodzi z uruchomienia asystenta. Nie uruchomiono całej pozostałej suite ani produkcyjnego builda. Publikację commita 1806e61 potwierdzono poniżej; issue pozostaje otwarte, a pełne DE odłożono zgodnie z decyzją użytkownika.
+
+## Potwierdzona publikacja kodu #60
+
+Użytkownik przygotował dokładnie 12 plików #60. Asystent sprawdził listę i staged diff-check: poza commitem pozostały CreateUser.php, rozdział 53 oraz lang/pl/users.php i lang/en/users.php należące do #59. Użytkownik utworzył commit `1806e6172116b1f67d6e256f408f4cde75dbd0fb` — „Zapisz jezyk panelu w preferencjach uzytkownika”, `Refs #60`; 12 plików, 539 dodanych linii i 1 usunięta. Hook GrumPHP/PHPStan przeszedł.
+
+Użytkownik wykonał push i przekazał wynik `0b6c0f5..1806e61 main -> main`. Asystent potwierdził lokalnie HEAD i origin/main na tym samym commicie oraz wyłącznie cztery niezacommitowane pliki #59. Kontrola GitHub nie wykazała uruchomienia workflow dla tego push; istniejący tests-trial.yml ma wyłącznie workflow_dispatch, więc testy wymagają ręcznego uruchomienia. Nie deklarujemy przejścia pełnej suite GitHub dla tego commita ani zamknięcia issue. Ten wpis dokumentacji powstał po publikacji kodu i wymaga osobnego commita dokumentacyjnego #60.
 
 ## Plan kolejnych małych kroków
 
@@ -177,7 +183,7 @@ Po formatowaniu końcowy zestaw obejmujący nowy test preferencji oraz istnieją
 3. Wykonano: middleware panelu i persistent middleware Livewire, fallback null/xx; potwierdzono testami HTTP.
 4. Wykonano: przełącznik i walidowany zapis własnej preferencji pl/en/de bez wymagania uprawnienia edycji innych kont; potwierdzono izolację i odmowę dostępu w testach.
 5. Zachować dodane DE panel/users/roles i wykonane sprawdzenie pakietów. Pozostałe tłumaczenia odłożone decyzją użytkownika do porządkowania widoków.
-6. Potwierdzono ręcznie wygląd, trwałość w niezależnej sesji i zachowanie formularzy. Testy preferencji i powiązane: 29 passed / 103 assertions; PHPStan 0 błędów; Pint i diff-check wykonane. Pozostaje publikacja osobnego zestawu #60 oraz uzgodnienie odłożonych tłumaczeń w kryteriach issue przed jego zamknięciem.
+6. Potwierdzono ręcznie wygląd, trwałość w niezależnej sesji i zachowanie formularzy. Testy preferencji i powiązane: 29 passed / 103 assertions; PHPStan 0 błędów; Pint i diff-check wykonane. Opublikowano osobny zestaw #60 w commicie 1806e61. Przed zamknięciem pozostaje uzgodnienie odłożonych tłumaczeń w kryteriach issue i ewentualna pełna weryfikacja GitHub uruchamiana ręcznie.
 
 ## Granice i przekazanie
 
