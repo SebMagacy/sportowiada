@@ -145,3 +145,13 @@ Użytkownik potwierdził sukces i przekazał zrzut formularza z rozwiniętym men
 
 Użytkownik uruchomił `vendor/bin/pint --dirty --format agent` dla bieżącej wersji: `passed`. Nie zgłoszono poprawek formatowania. Użytkownik uruchomił następnie `vendor/bin/phpstan analyse --no-progress --memory-limit=1G`: `[OK] No errors`. Asystent przejrzał końcowy diff aplikacji i tłumaczeń: zakres obejmuje grupowanie, ikony, kolor anulowania i etykietę opcji zapisu, bez zmian logiki tworzenia kont. `git diff --check` nie zgłosił błędów białych znaków. Stan Git obejmuje cztery pliki #59, bez lokalnych zmian #60. Kontrola przy commicie, publikacja oraz pełna suita dla grupowania i ikon pozostają do potwierdzenia; wcześniejszy wynik 239 passed nie obejmuje tych zmian.
 
+
+## Publikacja i końcowy wynik pełnej suity
+
+Użytkownik utworzył commit `21d6680` („Zgrupuj opcje zapisu użytkownika i dopracuj pasek akcji”, Refs #59). GrumPHP uruchomił PHPStan z wynikiem poprawnym. Użytkownik potwierdził push `1319bca..21d6680 main -> main`. Asystent sprawdził następnie czysty katalog roboczy oraz zgodność HEAD i origin/main z `21d6680f1200f1fe6fea2f257c792878853b14f1`.
+
+Użytkownik uruchomił pełne testy na GitHub i przekazał wynik: **255 passed, 2 skipped, 1629 assertions**, czas **57.17 s**. Ten wynik obejmuje końcowe grupowanie i oprawę paska, w odróżnieniu od wcześniejszego wyniku dla `0b6c0f5`. Nie ustalano ponownie przyczyny dwóch pominiętych testów i nie traktujemy ich jako zaliczonych.
+
+Zakres #59 został wdrożony i zweryfikowany opisanymi próbami ręcznymi, testami oraz kontrolami. Ostateczne nazwy to „Zapisz” (pierwotnie „Zastosuj”), „Opcje zapisu” z wariantami „Zapisz i zamknij” i „Zapisz i dodaj kolejnego” oraz czerwone „Anuluj”. Nowa akcja respektuje prawo edycji. Nie kopiowano mechanizmu tworzenia Filamentu. Pomoc z opisem widoku pozostaje odrębnym, niewdrożonym planem.
+
+Ten zapis powstał po publikacji kodu; pozostaje do osobnego commita dokumentacji. Zamknięcie issue #59 nie zostało jeszcze wykonane.
