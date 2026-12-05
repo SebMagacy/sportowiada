@@ -6,7 +6,7 @@
 
 ## Aktualny status po weryfikacji asystenta
 
-Mechanizm języka PL/EN/DE działa w uzgodnionym zakresie panelu. Ręczne próby użytkownika opisano poniżej. Końcowy zestaw automatyczny: 29 testów i 103 asercje zakończone sukcesem; PHPStan 0 błędów; formatowanie wykonane. Dodano testy w tests/Feature/FilamentPanelLocaleTest.php. Pozostałe tłumaczenia odłożone decyzją użytkownika do porządkowania widoków; nie deklarujemy pełnego DE. Kod #60 opublikowano w commicie 1806e61; issue pozostaje otwarte. Starsze sekcje dokumentują stan na danym kroku i nie zastępują tego statusu.
+Mechanizm języka PL/EN/DE działa w uzgodnionym zakresie panelu. Ręczne próby użytkownika opisano poniżej. Końcowy zestaw automatyczny: 29 testów i 103 asercje zakończone sukcesem; PHPStan 0 błędów; formatowanie wykonane. Dodano testy w tests/Feature/FilamentPanelLocaleTest.php. Pozostałe tłumaczenia odłożone decyzją użytkownika do porządkowania widoków; nie deklarujemy pełnego DE. Kod #60 opublikowano w commicie 1806e61, dokumentację publikacji w 3ac3603. GitHub dla 3ac3603: 255 passed, 2 skipped, 1629 assertions; build zakończony sukcesem. Issue pozostaje otwarte do zamknięcia przez użytkownika. Starsze sekcje dokumentują stan na danym kroku i nie zastępują tego statusu.
 
 ## Wykonane: przygotowanie migracji
 
@@ -176,6 +176,12 @@ Użytkownik przygotował dokładnie 12 plików #60. Asystent sprawdził listę i
 
 Użytkownik wykonał push i przekazał wynik `0b6c0f5..1806e61 main -> main`. Asystent potwierdził lokalnie HEAD i origin/main na tym samym commicie oraz wyłącznie cztery niezacommitowane pliki #59. Kontrola GitHub nie wykazała uruchomienia workflow dla tego push; istniejący tests-trial.yml ma wyłącznie workflow_dispatch, więc testy wymagają ręcznego uruchomienia. Nie deklarujemy przejścia pełnej suite GitHub dla tego commita ani zamknięcia issue. Ten wpis dokumentacji powstał po publikacji kodu i wymaga osobnego commita dokumentacyjnego #60.
 
+## Potwierdzona końcowa weryfikacja GitHub
+
+Użytkownik opublikował dokumentacyjny commit `3ac3603f3affc7ab5db47b8020a251ff9aeff60f` i uruchomił `gh workflow run tests-trial.yml --ref main`. Wynik push: `1806e61..3ac3603 main -> main`. Workflow [47521745288](https://github.com/SebMagacy/sportowiada/actions/runs/47521745288) dotyczy tego commita. Asystent sprawdził powiązanie SHA, kroki zadania i log; użytkownik przekazał również zrzut statusu Success.
+
+Budowanie zasobów (`npm run build`) i pełny zestaw testów zakończyły się sukcesem. Log pełnej suite: **255 passed, 2 skipped, 1629 assertions, 39.94 s**. Pominiętych testów nie oznaczamy jako zaliczone. Wynik dotyczy opublikowanego kodu #60 i wcześniejszych commitów; nie obejmuje czterech lokalnych, niezacommitowanych plików #59. Nie zamknięto jeszcze issue. Przy zamknięciu należy wyraźnie wskazać uzgodnione odłożenie pozostałych tłumaczeń do porządkowania widoków, bez deklarowania pełnego pokrycia DE.
+
 ## Plan kolejnych małych kroków
 
 1. Wykonano odczyt stanu Git, issue i wersji: Laravel 13.42.0, Filament 5.11.3, PHP 8.5.12. Użytkownik potwierdził wykonanie migracji wynikiem DONE.
@@ -183,7 +189,7 @@ Użytkownik wykonał push i przekazał wynik `0b6c0f5..1806e61 main -> main`. As
 3. Wykonano: middleware panelu i persistent middleware Livewire, fallback null/xx; potwierdzono testami HTTP.
 4. Wykonano: przełącznik i walidowany zapis własnej preferencji pl/en/de bez wymagania uprawnienia edycji innych kont; potwierdzono izolację i odmowę dostępu w testach.
 5. Zachować dodane DE panel/users/roles i wykonane sprawdzenie pakietów. Pozostałe tłumaczenia odłożone decyzją użytkownika do porządkowania widoków.
-6. Potwierdzono ręcznie wygląd, trwałość w niezależnej sesji i zachowanie formularzy. Testy preferencji i powiązane: 29 passed / 103 assertions; PHPStan 0 błędów; Pint i diff-check wykonane. Opublikowano osobny zestaw #60 w commicie 1806e61. Przed zamknięciem pozostaje uzgodnienie odłożonych tłumaczeń w kryteriach issue i ewentualna pełna weryfikacja GitHub uruchamiana ręcznie.
+6. Potwierdzono ręcznie wygląd, trwałość w niezależnej sesji i zachowanie formularzy. Testy preferencji i powiązane: 29 passed / 103 assertions; PHPStan 0 błędów; Pint i diff-check wykonane. Opublikowano osobny zestaw #60 w commicie 1806e61. Pełna weryfikacja GitHub dla 3ac3603 zakończyła się sukcesem. Pozostaje opublikowanie końcowego wyniku dokumentacji i zamknięcie issue z jawnym zaznaczeniem odłożenia pozostałych tłumaczeń.
 
 ## Granice i przekazanie
 
