@@ -110,3 +110,38 @@ Użytkownik przekazał wynik dla opublikowanego kodu: **1 failed, 2 skipped, 238
 
 Asystent ustalił przyczynę w teście: `callAction('createAnother')` uruchamia mechanizm montowanych akcji, podczas gdy standardowa akcja Filamentu ma `action('createAnother')` jako nazwę metody Livewire. W lokalnym vendor `HasAction::getActionFunction()` zwraca callback tylko dla Closure; przycisk ze stringiem kieruje kliknięcie do metody Livewire. Poprawiono wyłącznie test na `call('createAnother')`, pozostawiając asercje resetu formularza, zapisu i wysyłki. Nie zmieniono aplikacji ani vendor. Próba uruchomienia poprawionego testu przez asystenta została przerwana przed uzyskaniem wyniku; użytkownik następnie uruchomił tylko poprawiony test i potwierdził **1 passed, 14 assertions**, czas 3.84 s. Pełna suita po poprawce nadal oczekuje na ponowienie na GitHub.
 
+
+## Pełna suita po poprawce testu — zaliczona
+
+Użytkownik przekazał wynik ponownego przebiegu na GitHub: **239 passed, 2 skipped, 1568 assertions**, czas 29.59 s. Asystent sprawdził lokalnie: `HEAD` i `origin/main` wskazują commit `0b6c0f50a6d62af16a9cf4aa5c0ed26ff5cf2bff` z poprawką testu; katalog roboczy był czysty przed niniejszym wpisem. Wynik pełnej suity pochodzi od użytkownika. Kolejne grupowanie akcji i ikony nie są jeszcze częścią tej zweryfikowanej wersji.
+
+## Grupowanie opcji zapisu — wygląd potwierdzony
+
+05.12.2026 użytkownik potwierdził sukces otwarcia formularza i rozwijania menu „Opcje zapisu” z dwoma wariantami. Asystent odczytał kod: `ActionGroup` zawiera standardową akcję tworzenia z `submit(null)->action('create')` oraz warunkową akcję dodawania kolejnego; „Zapisz” i „Anuluj” pozostają poza grupą. Klucz `users.save_options` istnieje w PL i EN. Nie potwierdzono osobno angielskiego widoku ani działania zapisów i skrótów po przeniesieniu do menu. Formatowanie metody i kolejność importów wymagają Pint przed publikacją. Pełna suita poprzedniego commita nie obejmuje grupowania.
+
+## Zapis z menu — potwierdzony ręcznie
+
+Użytkownik potwierdził sukces „Opcje zapisu → Zapisz i zamknij” z poprawnymi danymi: utworzenie konta, komunikat wyniku i powrót do listy. Przekazał zrzuty porównujące menu „Działania” na liście oraz „Opcje zapisu” formularza i wskazał potrzebę dopracowania wyglądu. Kolejny krok obejmie ikony akcji formularza; nie zmieniamy listy użytkowników. Dodawanie kolejnego z menu i skróty po grupowaniu nadal wymagają osobnych prób.
+
+## Ikony i kolor anulowania — potwierdzone
+
+Użytkownik dodał ikony Heroicons: BookmarkSquare dla „Zapisz”, CheckCircle dla „Zapisz i zamknij”, PlusCircle dla dodania kolejnego i XMark dla anulowania. „Anuluj” otrzymało `color('danger')` na wyraźną prośbę użytkownika. Asystent potwierdził kod odczytem; zrzut użytkownika pokazuje ikony i czerwony przycisk anulowania. Użytkownik zaakceptował ogólny wygląd i poprosił o wyrównanie menu. Proponowany kolejny krok: `dropdownPlacement('bottom-start')` w istniejącym ActionGroup, aby lewa krawędź menu pokrywała się z lewą krawędzią przycisku „Opcje zapisu”. Wyrównanie nie jest jeszcze wykonane ani potwierdzone.
+
+
+## Wyrównanie i dodawanie kolejnego z menu — potwierdzone
+
+Użytkownik wdrożył `dropdownPlacement('bottom-start')` i potwierdził poprawne wyrównanie menu do przycisku; wcześniejszy opis planu wyrównania jest już wykonany. Asystent potwierdził konfigurację odczytem kodu. Użytkownik następnie potwierdził sukces „Opcje zapisu → Zapisz i dodaj kolejnego”: utworzenie konta z komunikatem wyniku, pozostanie na stronie dodawania i wyczyszczenie wszystkich pól. Skróty po grupowaniu pozostają do sprawdzenia.
+
+## Klawiatura po grupowaniu — częściowo potwierdzona
+
+Użytkownik potwierdził Ctrl+S z wypełnionym formularzem i zamkniętym menu „Opcje zapisu”: utworzenie konta, komunikat wyniku i powrót do listy, bez okna zapisywania strony. Dodatkowo potwierdził działanie wyboru opcji klawiaturą; nie podał konkretnych użytych klawiszy, więc nie przypisujemy wyniku osobnym kombinacjom. Użytkownik następnie potwierdził Ctrl+Shift+S przy zamkniętym menu: utworzenie konta z komunikatem wyniku, pozostanie na stronie dodawania i wyczyszczenie pól, bez okna przeglądarki.
+
+
+## Końcowy wygląd EN — potwierdzony
+
+Użytkownik potwierdził sukces i przekazał zrzut formularza z rozwiniętym menu po przełączeniu na EN: „Save”, „Save options”, czerwone „Cancel”, „Save and close” oraz „Save and add another”. Widoczne ikony i wyrównanie menu są zgodne z polskim wariantem. Próba dotyczy wyglądu; nie przypisujemy jej ponownego sprawdzenia zapisu. Grupowanie i oprawa pozostają do końcowych kontroli oraz publikacji. Pomoc z opisem widoku do pracy inżynierskiej jest odrębnym planem, jeszcze niewdrożonym.
+
+## Końcowe kontrole grupowania i oprawy
+
+Użytkownik uruchomił `vendor/bin/pint --dirty --format agent` dla bieżącej wersji: `passed`. Nie zgłoszono poprawek formatowania. Użytkownik uruchomił następnie `vendor/bin/phpstan analyse --no-progress --memory-limit=1G`: `[OK] No errors`. Asystent przejrzał końcowy diff aplikacji i tłumaczeń: zakres obejmuje grupowanie, ikony, kolor anulowania i etykietę opcji zapisu, bez zmian logiki tworzenia kont. `git diff --check` nie zgłosił błędów białych znaków. Stan Git obejmuje cztery pliki #59, bez lokalnych zmian #60. Kontrola przy commicie, publikacja oraz pełna suita dla grupowania i ikon pozostają do potwierdzenia; wcześniejszy wynik 239 passed nie obejmuje tych zmian.
+

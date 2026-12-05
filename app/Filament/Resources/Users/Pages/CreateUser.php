@@ -5,10 +5,12 @@ namespace App\Filament\Resources\Users\Pages;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Auth\Notifications\ResetPassword as ResetPasswordNotification;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\View\View as BladeView;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -42,6 +44,7 @@ class CreateUser extends CreateRecord
         return [
             Action::make('apply')
                 ->label(__('users.apply'))
+                ->icon(Heroicon::OutlinedBookmarkSquare)
                 ->authorize(fn (): bool => UserResource::canEdit(new User))
                 ->action(function (): void {
                     $this->redirectToEdit = true;
@@ -52,14 +55,25 @@ class CreateUser extends CreateRecord
                         $this->redirectToEdit = false;
                     }
                 }),
-            $this->getCreateFormAction()
-                ->label(__('users.save_and_close'))
-                ->formId('form'),
-            ...($this->canCreateAnother() ? [
-                $this->getCreateAnotherFormAction()
-                    ->label(__('users.save_and_create_another')),
-            ] : []),
-            $this->getCancelFormAction(),
+            ActionGroup::make([
+                $this->getCreateFormAction()
+                    ->label(__('users.save_and_close'))
+                    ->icon(Heroicon::OutlinedCheckCircle)
+                    ->submit(null)
+                    ->action('create'),
+                ...($this->canCreateAnother() ? [
+                    $this->getCreateAnotherFormAction()
+                        ->label(__('users.save_and_create_another'))
+                        ->icon(Heroicon::OutlinedPlusCircle),
+                ] : []),
+            ])
+                ->label(__('users.save_options'))
+                ->button()
+                ->dropdownPlacement('bottom-start')
+                ->color('gray'),
+            $this->getCancelFormAction()
+                ->icon(Heroicon::OutlinedXMark)
+                ->color('danger'),
         ];
     }
 
