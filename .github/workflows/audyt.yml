@@ -1,0 +1,44 @@
+name: Audyt struktury
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  psr4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      GRUMPHP_SKIP_GIT_HOOKS: "1"
+
+    steps:
+      - name: Pobranie kodu
+        uses: actions/checkout@v7
+
+      - name: Przygotowanie PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: mbstring, intl, pdo_sqlite, pdo_mysql, dom, xml, fileinfo, zip, bcmath
+          coverage: none
+          tools: composer:v2
+
+      - name: Instalacja zależności PHP
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Zgodność PSR-4 (Linux jest wrażliwy na wielkość liter)
+        run: composer dump-autoload --optimize --strict-psr
+
+      - name: Kolizje nazw plików
+        run: |
+          kolizje=$(git ls-files | tr 'A-Z' 'a-z' | sort | uniq -d || true)
+          if [ -n "$kolizje" ]; then
+            echo "Pliki różniące się tylko wielkością liter:"
+            echo "$kolizje"
+            exit 1
+          fi
+          echo "Brak kolizji."
