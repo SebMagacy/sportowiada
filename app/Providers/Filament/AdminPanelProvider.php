@@ -43,6 +43,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('panel')
             ->path('admin')
+            ->globalSearch(false)
             ->viteTheme('resources/css/filament/panel/theme.css')
             ->brandName('Rogacki')
             ->brandLogo(fn () => view('filament.brand'))
