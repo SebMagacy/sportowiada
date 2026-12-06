@@ -199,11 +199,11 @@
     }
 }
 
-.catalog-toolbar>.fi-ac:has(.create-user-help) {
+.catalog-toolbar>.fi-ac:has(.catalog-help) {
     flex: 1;
 }
 
-.catalog-toolbar .create-user-help {
+.catalog-toolbar .catalog-help {
     margin-inline-start: auto;
 }
 
