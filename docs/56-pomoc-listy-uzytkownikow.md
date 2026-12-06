@@ -10,6 +10,8 @@ Przycisk „Pomoc” stoi przy prawej krawędzi paska akcji. Po lewej pozostają
 
 Przycisk jest widoczny również przy pustym katalogu. Menu „Działania” wtedy nie występuje, ponieważ bez tabeli nie ma rekordów do zaznaczenia.
 
+Po otwarciu fokus trafia na samo okno, dlatego artykuł zawsze zaczyna się od początku. Wcześniej Filament ustawiał fokus na pierwszym dostępnym przycisku, czyli „Zamknij” w stopce, a przeglądarka przewijała treść do końca. Klawisz Tab przechodzi przez treść do przycisku „Zamknij”, który ma pierścień fokusu w kolorze motywu, tak jak przyciski paska akcji.
+
 Artykuł opisuje funkcje listy: wyszukiwanie po imieniu, nazwisku i adresie e-mail, przejście do edycji, akcję „Role”, usuwanie zaznaczonych kont, przycisk „Dodaj użytkownika” i komunikat przy pustym katalogu. Dostępność akcji „Role”, usuwania i dodawania zależy od uprawnień, co artykuł zaznacza.
 
 ## Wspólna fabryka akcji
@@ -20,7 +22,7 @@ Artykuł opisuje funkcje listy: wyszukiwanie po imieniu, nazwisku i adresie e-ma
 ContextHelpAction::make('lista-uzytkownikow'),
 ```
 
-Fabryka nadaje akcji nazwę `help` i wygląd `generic()`. Korzystają z niej [ListUsers.php](../app/Filament/Resources/Users/Pages/ListUsers.php) i [CreateUser.php](../app/Filament/Resources/Users/Pages/CreateUser.php), dlatego konfiguracja z rozdziału 55 nie jest już powtarzana w stronach. Kolejne widoki mogą dodać pomoc jedną linią, podając identyfikator artykułu.
+Fabryka nadaje akcji nazwę `help` i wygląd `generic()`. Ustawia też atrybuty okna: `autofocus` i `tabindex="-1"` przenoszą początkowy fokus na okno, a klasa `catalog-help-modal` pozwala regule w [filament.css](../resources/css/filament.css) wyróżnić fokus przycisków. Domyślny pierścień szarego przycisku Filamenta różni się od zwykłej obwódki tylko grubością i jest praktycznie niewidoczny. Korzystają z niej [ListUsers.php](../app/Filament/Resources/Users/Pages/ListUsers.php) i [CreateUser.php](../app/Filament/Resources/Users/Pages/CreateUser.php), dlatego konfiguracja z rozdziału 55 nie jest już powtarzana w stronach. Kolejne widoki mogą dodać pomoc jedną linią, podając identyfikator artykułu.
 
 ## Układ paska akcji
 
@@ -35,6 +37,7 @@ Artykuł istnieje w trzech wersjach: [polskiej](pomoc/pl/lista-uzytkownikow.md),
 ## Weryfikacja
 
 - Ręcznie sprawdzono układ paska z rekordami i przy pustym katalogu oraz nieaktywne menu „Działania” bez zaznaczenia. Na liście sprawdzono też obsługę klawiatury: kolejność Tab, otwarcie pomocy klawiszem Enter, zamknięcie klawiszem Escape z powrotem fokusu na przycisk „Pomoc” oraz nawigację w oknie modalnym.
+- Przed poprawką `document.activeElement` po otwarciu pomocy wskazywał przycisk „Zamknij” w stopce okna. Po poprawce artykuł otwiera się od początku na liście i w formularzu, a przycisk „Zamknij” ma widoczny pierścień fokusu.
 - Testy w `FilamentUserTest` sprawdzają akcję `help` na liście w językach polskim, angielskim i niemieckim, również przy pustym katalogu. Test w `FilamentCreateUserTest` sprawdza pomoc w formularzu po przejściu na fabrykę.
 - Polecenie `php artisan test --compact tests/Feature/FilamentUserTest.php tests/Feature/FilamentCreateUserTest.php` zakończyło się wynikiem **36 zaliczonych testów i 294 asercji**.
 - Kontrola negatywna: po tymczasowej zmianie nazwy niemieckiego artykułu 5 testów pomocy przeszło, a 2 przypadki niemieckie zakończyły się oczekiwanym błędem. Po przywróceniu pliku wszystkie 7 testów przeszło (42 asercje), a artykuł nie różnił się od wersji w Git.
