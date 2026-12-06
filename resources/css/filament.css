@@ -110,7 +110,8 @@
 }
 
 /* Fokus klawiatury korzysta z pierścienia Filamentu w kolorze motywu. */
-.catalog-toolbar .fi-btn:focus-visible {
+.catalog-toolbar .fi-btn:focus-visible,
+.catalog-help-modal .fi-btn:focus-visible {
     outline: none;
     --tw-ring-color: var(--color-primary-600);
 }
