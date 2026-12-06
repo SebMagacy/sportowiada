@@ -32,3 +32,4 @@ Thumbs.db
 docs/.obsidian/
 /storage/debugbar
 /public/css/app/sportowiada-filament.css
+/.claude/settings.local.json

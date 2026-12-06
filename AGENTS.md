@@ -1,4 +1,37 @@
 <laravel-boost-guidelines>
+=== .ai/boost rules ===
+
+# Laravel Boost
+
+## Tools
+
+- Laravel Boost is an MCP server with tools designed specifically for this application. Prefer Boost tools over manual alternatives like shell commands or file reads.
+- Use `database-query` for read-only queries and `database-schema` before writing migrations or models.
+- Use `get-absolute-url` before sharing a project URL with the user.
+- Use `browser-logs` to read recent browser errors and exceptions.
+
+## Searching Documentation
+
+- Use `search-docs` before changes that depend on Laravel ecosystem APIs, behavior, configuration, or version-specific syntax. Skip it for copy-only edits. Reuse results already in context.
+- Pass a `packages` array when you know the relevant packages. Use several broad topic queries, without package names: `['rate limiting', 'routing']`.
+- Syntax: words = AND, `"quoted phrase"` = exact phrase, separate queries = OR.
+
+## Project Rules
+
+- When planning or editing specific files, use `.ai/rules/index.md`. Read and follow the rules that apply to the paths in scope.
+- Search `.ai/rules` by topic only when the index does not resolve a question relevant to the task.
+- For a design discussion, consult project rules only when the answer depends on a project convention.
+
+## Artisan
+
+- Run Artisan directly (`php artisan route:list`, `php artisan [command] --help`). Filter routes with `--method`, `--name`, `--path`, `--except-vendor`.
+- Read config with `php artisan config:show app.name` or from `config/`.
+
+## Tinker
+
+- Prefer tests and existing Artisan commands over tinker. Do not create models without user approval.
+- Use single quotes: `php artisan tinker --execute 'User::where("active", true)->count();'`
+
 === foundation rules ===
 
 # Laravel Boost Guidelines
@@ -38,50 +71,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 - You must only create documentation files if explicitly requested by the user.
 
-=== boost rules ===
-
-# Laravel Boost
-
-## Tools
-
-- Laravel Boost is an MCP server with tools designed specifically for this application. Prefer Boost tools over manual alternatives like shell commands or file reads.
-- Use `database-query` to run read-only queries against the database instead of writing raw SQL in tinker.
-- Use `database-schema` to inspect table structure before writing migrations or models.
-- Use `get-absolute-url` to resolve the correct scheme, domain, and port for project URLs. Always use this before sharing a URL with the user.
-- Use `browser-logs` to read browser logs, errors, and exceptions. Only recent logs are useful, ignore old entries.
-
-## Searching Documentation (IMPORTANT)
-
-- Use `search-docs` before changes that depend on Laravel ecosystem APIs, behavior, configuration, or version-specific syntax. Skip it for copy-only edits and other changes where package documentation is irrelevant. Reuse sufficient results already in context instead of searching again.
-- Pass a `packages` array to scope results when you know which packages are relevant.
-- Use multiple broad, topic-based queries: `['rate limiting', 'routing rate limiting', 'routing']`. Expect the most relevant results first.
-- Do not add package names to queries because package info is already shared. Use `test resource table`, not `filament 4 test resource table`.
-
-### Search Syntax
-
-1. Use words for auto-stemmed AND logic: `rate limit` matches both "rate" AND "limit".
-2. Use `"quoted phrases"` for exact position matching: `"infinite scroll"` requires adjacent words in order.
-3. Combine words and phrases for mixed queries: `middleware "rate limit"`.
-4. Use multiple queries for OR logic: `queries=["authentication", "middleware"]`.
-
-## Project Rules
-
-- When planning or editing specific files, use `.ai/rules/index.md` if it exists. Read and follow the rules that apply to the paths in scope.
-- Search `.ai/rules` by topic only when the index does not resolve a question relevant to the task.
-- For a design discussion, consult project rules only when the answer depends on a project convention.
-
-## Artisan
-
-- Run Artisan commands directly via the command line (e.g., `php artisan route:list`). Use `php artisan list` to discover available commands and `php artisan [command] --help` to check parameters.
-- Inspect routes with `php artisan route:list`. Filter with: `--method=GET`, `--name=users`, `--path=api`, `--except-vendor`, `--only-vendor`.
-- Read configuration values using dot notation: `php artisan config:show app.name`, `php artisan config:show database.default`. Or read config files directly from the `config/` directory.
-
-## Tinker
-
-- Execute PHP in app context for debugging and testing code. Do not create models without user approval, prefer tests with factories instead. Prefer existing Artisan commands over custom tinker code.
-- Always use single quotes to prevent shell expansion: `php artisan tinker --execute 'Your::code();'`
-  - Double quotes for PHP strings inside: `php artisan tinker --execute 'User::where("active", true)->count();'`
-
 === php rules ===
 
 # PHP
@@ -92,12 +81,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Use TitleCase for Enum keys: `FavoritePerson`, `BestLake`, `Monthly`.
 - Prefer PHPDoc blocks over inline comments. Only add inline comments for exceptionally complex logic.
 - Use array shape type definitions in PHPDoc blocks.
-
-=== deployments rules ===
-
-# Deployment
-
-- Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
 
 === tests rules ===
 
@@ -157,6 +140,30 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+## Tryby pracy
+
+Sebastian może rozpocząć polecenie nazwą trybu, np. `PLAN #64`.
+Bez nazwy trybu dobierz go do polecenia. Tryb obowiązuje do zmiany.
+
+| Tryb | Zakres | Nie rób |
+| --- | --- | --- |
+| KONSULTACJA | Krótka odpowiedź z rekomendacją. Pliki czytaj tylko w razie konieczności. | Analizy repozytorium, edycji. |
+| ASYSTA | Konkretne fragmenty kodu i kroki do wykonania przez Sebastiana. | Edycji plików. |
+| ANALIZA | Wskazany kod lub issue. Ustalenia z odwołaniami `plik:linia`. | Edycji, testów. |
+| DIAGNOSTYKA | Przyczyna błędu potwierdzona logiem, testem lub kodem. | Poprawek. |
+| PLAN | Kroki, pliki i testy do akceptacji, zgodne z `.ai/rules`. | Edycji kodu. |
+| IMPLEMENTACJA | Zaakceptowany plan, pint i testy zmienionego zachowania. | Wychodzenia poza plan, commita bez polecenia. |
+| REVIEW | `git diff` lub PR. Problemy od najpoważniejszych, bez streszczania kodu. | Poprawek bez polecenia. |
+
+## Ekonomia pracy
+
+- Odpowiadaj zwięźle i technicznie.
+- Czytaj tylko pliki związane z zadaniem. Szersze przeszukiwanie repozytorium uzasadnij.
+- Nie uruchamiaj subagentów bez zgody Sebastiana.
+- Nie powtarzaj analiz zapisanych w issue.
+- Uruchamiaj najwęższe testy obejmujące zmianę. Pełny zestaw tylko przed PR lub na prośbę.
+- Nie rozszerzaj zakresu zadania. Przy niejasności zadaj jedno krótkie pytanie.
 
 ## Współpraca Codexa i Claude’a
 
