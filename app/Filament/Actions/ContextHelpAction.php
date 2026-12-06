@@ -21,6 +21,5 @@ class ContextHelpAction
                 'tabindex' => '-1',
                 'class' => 'catalog-help-modal',
             ]);
-
     }
 }
