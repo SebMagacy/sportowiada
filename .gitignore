@@ -20,6 +20,7 @@
 /public/fonts/filament
 /public/hot
 /public/js/filament
+/public/js/guava/filament-knowledge-base/
 /public/storage
 /storage/*.key
 /storage/pail

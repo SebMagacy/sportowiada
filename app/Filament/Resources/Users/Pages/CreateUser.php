@@ -11,6 +11,7 @@ use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Support\Icons\Heroicon;
+use Guava\FilamentKnowledgeBase\Actions\HelpAction;
 use Illuminate\Contracts\View\View as BladeView;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -74,6 +75,10 @@ class CreateUser extends CreateRecord
             $this->getCancelFormAction()
                 ->icon(Heroicon::OutlinedXMark)
                 ->color('danger'),
+            HelpAction::forDocumentable('dodawanie-uzytkownika', 'pomoc')
+                ->name('help')
+                ->generic()
+                ->extraAttributes(['class' => 'create-user-help']),
         ];
     }
 
