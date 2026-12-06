@@ -13,7 +13,6 @@ class ContextHelpAction
     {
         return HelpAction::forDocumentable($article, 'pomoc')
             ->name('help')
-            ->generic()
-            ->extraAttributes(['class' => 'catalog-help']);
+            ->generic();
     }
 }

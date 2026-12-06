@@ -199,11 +199,8 @@
     }
 }
 
-.catalog-toolbar>.fi-ac:has(.catalog-help) {
-    flex: 1;
-}
-
-.catalog-toolbar .catalog-help {
+/* Pomoc kontekstowa zajmuje prawą krawędź paska akcji. */
+.catalog-toolbar>.catalog-toolbar-end {
     margin-inline-start: auto;
 }
 
