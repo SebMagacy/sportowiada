@@ -1,6 +1,7 @@
 # Panele Filament
 
-Zweryfikowano: 2026-12-06 @ f38f634
+git rev-parse --short HEAD
+Zweryfikowano: 2026-12-06 @ <skrót>
 
 ## Panel administracyjny
 
@@ -22,4 +23,7 @@ Zweryfikowano: 2026-12-06 @ f38f634
 
 - `PomocPanelProvider`: id `pomoc`, ścieżka `/pomoc`, `KnowledgeBasePlugin` (Guava). Panel admin łączy się z nim przez `KnowledgeBaseCompanionPlugin`. (rozdz. 55)
 - Artykuły: `docs/pomoc/{pl,en,de}/<id>.md`, tytuł w polu `title`. Pomoc kontekstowa przez `HelpAction`, np. w `CreateUser`. (rozdz. 55, #61)
+na:
+- Artykuły: `docs/pomoc/{pl,en,de}/<id>.md`, tytuł w polu `title`. Pomoc kontekstowa przez `ContextHelpAction::make('<id>')` (akcja `help`), używana w `CreateUser` i `ListUsers`. (`app/Filament/Actions/ContextHelpAction.php`, rozdz. 55–56, #61, #66)
+- `catalog-toolbar` przenosi każdą `HelpAction` do kontenera `.catalog-toolbar-end` przy prawej krawędzi paska, za „Działaniami”. Przycisk nie ma własnej klasy CSS. (`resources/views/components/catalog-toolbar.blade.php`, rozdz. 56)
 - Artykuł musi istnieć we wszystkich trzech językach. Brak wersji językowej powoduje wyjątek przy budowaniu akcji. (rozdz. 55)
