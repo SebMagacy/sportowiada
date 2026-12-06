@@ -165,6 +165,18 @@ Bez nazwy trybu dobierz go do polecenia. Tryb obowiązuje do zmiany.
 - Uruchamiaj najwęższe testy obejmujące zmianę. Pełny zestaw tylko przed PR lub na prośbę.
 - Nie rozszerzaj zakresu zadania. Przy niejasności zadaj jedno krótkie pytanie.
 
+## Baza wiedzy
+
+Wspólna baza faktów o projekcie: `.ai/knowledge/`. Kod jest źródłem prawdy.
+
+- W trybach ANALIZA, DIAGNOSTYKA, PLAN, IMPLEMENTACJA i REVIEW przeczytaj `.ai/knowledge/index.md` i tylko wskazane w nim pliki. W KONSULTACJI i ASYŚCIE sięgaj po nie, gdy odpowiedź zależy od stanu projektu.
+- `docs/` czytaj tylko w rozdziale wskazanym przez issue lub bazę wiedzy. `docs/00-kontekst-projektu.md` to archiwum.
+- W IMPLEMENTACJI aktualizuj istniejące pliki bazy, gdy zmiana tworzy lub zmienia fakt, razem ze zmianą kodu. W pozostałych trybach i przy tworzeniu nowych plików bazy potrzebna jest zgoda Sebastiana.
+- Zapisuj tylko fakty potwierdzone kodem, testem lub decyzją Sebastiana, każdy ze źródłem (plik, `#issue`, rozdział). Planów nie opisuj jako wdrożonych, nie zapisuj przypuszczeń.
+- Nie zapisuj tego, co ustali jeden `ls` lub `grep`, konwencji (`.ai/rules`), historii (`docs/`) ani postępu zadań (issue).
+- Nieaktualny wpis zastąp, nie dopisuj nowego obok. Zaktualizuj linię `Zweryfikowano`. Limit: `index.md` 1 KB, pozostałe pliki 3 KB.
+- Fakty o projekcie zapisuj tutaj, nie w prywatnej pamięci agenta.
+
 ## Współpraca Codexa i Claude’a
 
 Sebastian może rozpocząć zadanie z jednym asystentem i kontynuować je

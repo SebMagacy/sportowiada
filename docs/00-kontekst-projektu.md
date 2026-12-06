@@ -1,3 +1,5 @@
+> **Archiwum (od 06.12.2026).** Plik zachowuje historię ustaleń i nie jest już aktualizowany. Aktualny stan projektu dla agentów: [`.ai/knowledge/`](../.ai/knowledge/index.md). Bieżące decyzje: issue na GitHubie. Przy rozbieżności rozstrzyga kod.
+
 # Aktualizacja 17.11.2026 — pierwszeństwo przed historycznymi wpisami
 
 W ramach issue #26 usunięto cały legacy-admin, jego trasy, kontrolery, widoki, skrypty i testy. Nie przywracaj tego panelu. Usunięto bramkę `access-admin` i kolumnę `users.is_admin` nową migracją. Dostęp do Filamentu opiera się na rolach `super_admin` i `panel_user`; zasoby chronią Policies. Zwykłe logowanie kieruje osoby z dostępem do panelu na pulpit Filamentu, pozostałe na stronę główną. Kolumna kont pokazuje role. Szczegóły, ograniczenia i wyniki kontroli: [rozdział 40](40-usuniecie-legacy-admin.md). Starsze wpisy poniżej pozostają historią, a nie instrukcją zachowania legacy-admin. Issue #26 nie jest jeszcze oznaczone jako ukończone.

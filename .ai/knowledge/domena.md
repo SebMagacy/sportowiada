@@ -1,0 +1,27 @@
+# Domena
+
+Zweryfikowano: 2026-12-06 @ f38f634
+
+## Wdrożone
+
+- `Discipline`: `name`, `alias` (unique), `description`; jedna ikona w kolekcji mediów `icon`; `hasMany(League)`. (`app/Models/Discipline.php`, migracje `disciplines`)
+- Dyscypliny powiązanej z ligą nie można usunąć, pojedynczo ani zbiorczo. Zbiorczo: jedna powiązana blokuje całą operację. Logika: `App\Actions\DeleteDisciplines` (transakcja, `lockForUpdate`, `DisciplineHasLeaguesException`). (#38, rozdz. 47)
+- `Season`: tylko `name` (unique), tekst dowolny, np. „2026/2027”. (`2026_11_15_192534_create_seasons_table.php`, rozdz. 35)
+- `League`: `name`, `description`, `discipline_id` (`restrictOnDelete`); unique `(discipline_id, name)`. Bez właściciela: `owner_id` usunięto. (`2026_11_17_164034_remove_owner_from_leagues_table.php`, #25)
+- `User`: `first_name`, `last_name` (kolumnę `name` usunięto), `created_by`, `updated_by`, `is_blocked`, `last_login_at`, `panel_locale`; role przez Spatie. (`app/Models/User.php`, migracje `users`)
+
+## Zatwierdzone, niewdrożone
+
+Model docelowy: `Discipline → League → Project ← Season`. Dyscyplina projektu wynika z ligi. (#25, rozdz. 36)
+
+- `Project` (edycja ligi w sezonie) nie istnieje: brak modelu i tabeli. (#25, #43)
+- Liga z projektami: blokada usunięcia i zmiany dyscypliny. (#25)
+- Uprawnienia do tworzenia lig i ich własność: odłożone. (#25, rozdz. 41)
+
+## Otwarte decyzje
+
+- Model encji, edycje w sezonie, drużyny, składy, historia zasad. (#43)
+- Odpowiedzialność organizacji i publikacja. (#44)
+- Zakres pierwszej wersji publicznej. (#42)
+
+Kierunek produktu (koncepcja, nie stan wdrożenia): `docs/44-koncepcja-produktu-sportowiada.md`.
