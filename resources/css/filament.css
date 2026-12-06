@@ -198,3 +198,22 @@
         display: none;
     }
 }
+
+.catalog-toolbar>.fi-ac:has(.create-user-help) {
+    flex: 1;
+}
+
+.catalog-toolbar .create-user-help {
+    margin-inline-start: auto;
+}
+
+.fi-modal-content .gu-kb-anchor {
+    position: static;
+    margin: 0;
+    margin-inline-end: 0.5rem;
+    padding: 0;
+}
+
+.fi-modal-content .prose:has(.gu-kb-anchor) {
+    max-width: none;
+}
