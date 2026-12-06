@@ -9,6 +9,7 @@ use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class FilamentUserTest extends TestCase
@@ -60,6 +61,42 @@ class FilamentUserTest extends TestCase
             )
             ->assertDontSee('<button', false)
             ->assertDontSee('<a ', false);
+    }
+
+    #[DataProvider('helpArticles')]
+    public function test_help_action_opens_user_list_article(string $locale, string $label, string $title): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        Filament::setCurrentPanel('panel');
+        app()->setLocale($locale);
+
+        Livewire::test(ListUsers::class)
+            ->assertActionVisible('help')
+            ->assertActionHasLabel('help', $label)
+            ->mountAction('help')
+            ->assertActionMounted('help')
+            ->assertMountedActionModalSee($title);
+    }
+
+    #[DataProvider('helpArticles')]
+    public function test_help_action_is_available_in_empty_catalog(string $locale, string $label, string $title): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        Filament::setCurrentPanel('panel');
+        app()->setLocale($locale);
+
+        Livewire::test(new class extends ListUsers
+        {
+            public function isCatalogEmpty(): bool
+            {
+                return true;
+            }
+        })
+            ->assertSeeText(__('users.empty.heading'))
+            ->assertActionVisible('help')
+            ->assertActionHasLabel('help', $label)
+            ->mountAction('help')
+            ->assertMountedActionModalSee($title);
     }
 
     public function test_guest_is_redirected_to_login_from_user_list(): void
@@ -127,5 +164,15 @@ class FilamentUserTest extends TestCase
             ->assertActionNotMounted();
 
         $this->assertModelExists($target);
+    }
+
+    /** @return array<string, array{string, string, string}> */
+    public static function helpArticles(): array
+    {
+        return [
+            'polski' => ['pl', 'Pomoc', 'Lista użytkowników'],
+            'angielski' => ['en', 'Help', 'User list'],
+            'niemiecki' => ['de', 'Hilfe', 'Benutzerliste'],
+        ];
     }
 }
