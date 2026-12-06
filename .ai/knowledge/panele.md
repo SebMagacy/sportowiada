@@ -1,0 +1,25 @@
+# Panele Filament
+
+Zweryfikowano: 2026-12-06 @ f38f634
+
+## Panel administracyjny
+
+- `AdminPanelProvider`: id `panel`, ścieżka `/admin`, marka „Rogacki”, globalne wyszukiwanie wyłączone. Własne strony logowania, rejestracji i resetu hasła w `app/Filament/Pages`. Logowanie, rejestracja i reset hasła działają tylko w Filamencie, bez osobnych tras Blade. (`app/Providers/Filament/AdminPanelProvider.php`, rozdz. 48–49)
+- Publiczna część poza Filamentem: tylko `/` (Blade + Vue) i `POST /logout`. (`routes/web.php`)
+- Wspólny pasek list i akcje zbiorcze: `App\Filament\Actions\CatalogBulkActionGroup`, używany we wszystkich zasobach. (rozdz. 43, 45, #29)
+
+## Motyw
+
+- Oba panele używają `resources/css/filament/panel/theme.css` przez `viteTheme()`. Plik jest wejściem w `vite.config.js`. Zmiana stylów wymaga `npm run build` lub `npm run dev`. (rozdz. 46, #36)
+
+## Język panelu
+
+- Preferencja w `users.panel_locale` (`pl` / `en` / `de`), wybierana w menu użytkownika. Puste pole oznacza język domyślny. (rozdz. 54, #60)
+- `SetPanelLocale` działa jako persistent middleware Livewire (`isPersistent: true`). Nie przywraca locale w `finally`, bo Livewire uruchamia persistent middleware przed obsługą komponentu. (rozdz. 54)
+- Tłumaczenia: `lang/{pl,en,de}/*.php` i `lang/pl.json`.
+
+## Panel Pomoc
+
+- `PomocPanelProvider`: id `pomoc`, ścieżka `/pomoc`, `KnowledgeBasePlugin` (Guava). Panel admin łączy się z nim przez `KnowledgeBaseCompanionPlugin`. (rozdz. 55)
+- Artykuły: `docs/pomoc/{pl,en,de}/<id>.md`, tytuł w polu `title`. Pomoc kontekstowa przez `HelpAction`, np. w `CreateUser`. (rozdz. 55, #61)
+- Artykuł musi istnieć we wszystkich trzech językach. Brak wersji językowej powoduje wyjątek przy budowaniu akcji. (rozdz. 55)
