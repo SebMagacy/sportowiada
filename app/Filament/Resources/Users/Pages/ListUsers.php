@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Pages;
 
+use App\Filament\Actions\ContextHelpAction;
 use App\Filament\Resources\Users\UserResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
@@ -35,7 +36,7 @@ class ListUsers extends ListRecords
         return [
             CreateAction::make()
                 ->label(__('users.create_title')),
-
+            ContextHelpAction::make('lista-uzytkownikow'),
         ];
     }
 

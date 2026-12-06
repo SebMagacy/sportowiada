@@ -1,6 +1,6 @@
 # Panele Filament
 
-Zweryfikowano: 2026-12-06 @ f38f634
+Zweryfikowano: 2026-12-06 @ d7bf1a6
 
 ## Panel administracyjny
 
@@ -21,5 +21,7 @@ Zweryfikowano: 2026-12-06 @ f38f634
 ## Panel Pomoc
 
 - `PomocPanelProvider`: id `pomoc`, ścieżka `/pomoc`, `KnowledgeBasePlugin` (Guava). Panel admin łączy się z nim przez `KnowledgeBaseCompanionPlugin`. (rozdz. 55)
-- Artykuły: `docs/pomoc/{pl,en,de}/<id>.md`, tytuł w polu `title`. Pomoc kontekstowa przez `HelpAction`, np. w `CreateUser`. (rozdz. 55, #61)
+- Artykuły: `docs/pomoc/{pl,en,de}/<id>.md`, tytuł w polu `title`. Pomoc kontekstowa przez `ContextHelpAction::make('<id>')` (akcja `help`), używana w `CreateUser` i `ListUsers`. (`app/Filament/Actions/ContextHelpAction.php`, rozdz. 55–56, #61, #66)
+- `catalog-toolbar` przenosi każdą `HelpAction` do kontenera `.catalog-toolbar-end` przy prawej krawędzi paska, za „Działaniami”. Przycisk nie ma własnej klasy CSS. (`resources/views/components/catalog-toolbar.blade.php`, rozdz. 56)
+- `ContextHelpAction` ustawia na oknie `autofocus` i `tabindex="-1"`. Bez tego Filament ustawia fokus na „Zamknij” w stopce i przewija artykuł do końca. Klasa okna `catalog-help-modal` daje przyciskom pierścień fokusu `primary-600`. (`app/Filament/Actions/ContextHelpAction.php`, `resources/css/filament.css`, rozdz. 56)
 - Artykuł musi istnieć we wszystkich trzech językach. Brak wersji językowej powoduje wyjątek przy budowaniu akcji. (rozdz. 55)

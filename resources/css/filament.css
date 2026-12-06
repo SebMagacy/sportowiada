@@ -110,7 +110,8 @@
 }
 
 /* Fokus klawiatury korzysta z pierścienia Filamentu w kolorze motywu. */
-.catalog-toolbar .fi-btn:focus-visible {
+.catalog-toolbar .fi-btn:focus-visible,
+.catalog-help-modal .fi-btn:focus-visible {
     outline: none;
     --tw-ring-color: var(--color-primary-600);
 }
@@ -199,11 +200,8 @@
     }
 }
 
-.catalog-toolbar>.fi-ac:has(.create-user-help) {
-    flex: 1;
-}
-
-.catalog-toolbar .create-user-help {
+/* Pomoc kontekstowa zajmuje prawą krawędź paska akcji. */
+.catalog-toolbar>.catalog-toolbar-end {
     margin-inline-start: auto;
 }
 

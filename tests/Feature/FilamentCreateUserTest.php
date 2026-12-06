@@ -319,6 +319,17 @@ class FilamentCreateUserTest extends TestCase
         Notification::assertSentToOnce($created, ResetPasswordNotification::class);
     }
 
+    public function test_help_action_opens_add_user_article(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        app()->setLocale('pl');
+
+        Livewire::test(CreateUser::class)
+            ->assertActionVisible('help')
+            ->mountAction('help')
+            ->assertMountedActionModalSee('Dodawanie użytkownika');
+    }
+
     private function createUserCreator(): User
     {
         $role = Role::findOrCreate('panel_user', 'web');
