@@ -1,6 +1,6 @@
 # Środowisko
 
-Zweryfikowano: 2026-12-06 @ f38f634
+Zweryfikowano: 2026-12-06 @ aaf86de
 
 ## Lokalnie
 
@@ -13,6 +13,7 @@ Zweryfikowano: 2026-12-06 @ f38f634
 - PHPUnit, SQLite `:memory:` (`phpunit.xml`). Testy nie dotykają lokalnego MySQL.
 - Lokalnie uruchamiaj plik lub `--filter`. Pełny zestaw lokalnie trwał ok. 17 min (200 testów, rozdz. 49). Na GitHubie trwa ok. 1 min (255 testów, rozdz. 53): workflow `tests-trial.yml`, uruchamiany ręcznie (`gh workflow run tests-trial.yml --ref <gałąź>`, kod musi być wypchnięty). Pełny zestaw tylko przed PR lub na prośbę.
 - CI przy pushu: `audyt.yml` sprawdza PSR-4, kolizje wielkości liter w nazwach plików i odwołania do widoków. Linux rozróżnia wielkość liter, Windows nie. (`.github/workflows/`)
+- Lokalny PHP ma `xdebug.mode=develop`, co spowalnia testy. Z `XDEBUG_MODE=off` pliki `FilamentUserTest` i `FilamentCreateUserTest` przeszły w 25 s, a sam `FilamentCreateUserTest` z Xdebugiem trwał ok. 190 s (#66). Codex ustawia zmienną w `.codex/config.toml`. W PowerShell: `$env:XDEBUG_MODE='off'; php artisan test --compact <plik>`.
 - `DeleteDisciplinesConcurrencyTest` jest pomijany na SQLite. Wymaga MySQL i bazy `sportowiada_test_<hex>`, np.:
   `DB_CONNECTION=mysql DB_DATABASE=sportowiada_test_a1b2 php artisan test --compact tests/Feature/DeleteDisciplinesConcurrencyTest.php` (rozdz. 47)
 - Testy persistent middleware Livewire wymagają prawdziwych żądań HTTP ze snapshotem, nie `Livewire::test()`. Wzór: `tests/Feature/FilamentPanelLocaleTest.php`. (rozdz. 54)

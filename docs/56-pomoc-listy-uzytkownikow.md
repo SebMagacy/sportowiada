@@ -34,6 +34,7 @@ Artykuł istnieje w trzech wersjach: [polskiej](pomoc/pl/lista-uzytkownikow.md),
 
 ## Weryfikacja
 
-- Ręcznie sprawdzono układ paska z rekordami i przy pustym katalogu oraz nieaktywne menu „Działania” bez zaznaczenia. Na liście sprawdzono też obsługę klawiatury: kolejność Tab, otwarcie pomocy klawiszem Enter, zamknięcie klawiszem Escape z powrotem fokusu na przycisk „Pomoc” oraz nawigację w oknie modalnym.- Testy w `FilamentUserTest` sprawdzają akcję `help` na liście w językach polskim, angielskim i niemieckim, również przy pustym katalogu. Test w `FilamentCreateUserTest` sprawdza pomoc w formularzu po przejściu na fabrykę.
+- Ręcznie sprawdzono układ paska z rekordami i przy pustym katalogu oraz nieaktywne menu „Działania” bez zaznaczenia. Na liście sprawdzono też obsługę klawiatury: kolejność Tab, otwarcie pomocy klawiszem Enter, zamknięcie klawiszem Escape z powrotem fokusu na przycisk „Pomoc” oraz nawigację w oknie modalnym.
+- Testy w `FilamentUserTest` sprawdzają akcję `help` na liście w językach polskim, angielskim i niemieckim, również przy pustym katalogu. Test w `FilamentCreateUserTest` sprawdza pomoc w formularzu po przejściu na fabrykę.
 - Polecenie `php artisan test --compact tests/Feature/FilamentUserTest.php tests/Feature/FilamentCreateUserTest.php` zakończyło się wynikiem **36 zaliczonych testów i 294 asercji**.
 - Kontrola negatywna: po tymczasowej zmianie nazwy niemieckiego artykułu 5 testów pomocy przeszło, a 2 przypadki niemieckie zakończyły się oczekiwanym błędem. Po przywróceniu pliku wszystkie 7 testów przeszło (42 asercje), a artykuł nie różnił się od wersji w Git.
