@@ -69,3 +69,4 @@ Aktualny stan projektu w skrócie: [baza wiedzy `.ai/knowledge/`](../.ai/knowled
 - [54. Język panelu zapisany przy użytkowniku — issue #60](54-jezyk-panelu-uzytkownika.md)
 - [55. Pomoc w formularzu „Dodaj użytkownika” - issue #61](55-pomoc-formularza-dodawania-uzytkownika.md)
 - [56. Pomoc na liście użytkowników — issue #66](56-pomoc-listy-uzytkownikow.md)
+- [57. Sortowanie listy użytkowników — issue #69](57-sortowanie-listy-uzytkownikow.md)

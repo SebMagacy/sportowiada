@@ -7,6 +7,13 @@ title: Benutzerliste
 Geben Sie einen Vornamen, Nachnamen oder eine E-Mail-Adresse in das Suchfeld ein.
 Die Liste zeigt nur passende Konten.
 
+## Sortierung
+
+Klicken Sie auf die Spaltenüberschrift **Vollständiger Name**, **E-Mail** oder **ID**,
+um die Liste aufsteigend zu sortieren. Ein weiterer Klick kehrt die Richtung um.
+Die Spalte **Vollständiger Name** sortiert zuerst nach Nachname, dann nach Vorname.
+Ohne gewählte Sortierung ist die Liste nach ID geordnet.
+
 ## Konto bearbeiten
 
 Klicken Sie in der Zeile eines Benutzers auf **Bearbeiten**, um seine Daten zu öffnen.

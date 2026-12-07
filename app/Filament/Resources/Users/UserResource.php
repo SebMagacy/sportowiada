@@ -64,11 +64,13 @@ class UserResource extends Resource
             ->columns([
                 TextColumn::make('full_name')
                     ->label(__('users.full_name'))
-                    ->searchable(['first_name', 'last_name']),
+                    ->searchable(['first_name', 'last_name'])
+                    ->sortable(['last_name', 'first_name']),
 
                 TextColumn::make('email')
                     ->label(__('users.email'))
-                    ->searchable(),
+                    ->searchable()
+                    ->sortable(),
 
                 TextColumn::make('roles.name')
                     ->label(__('users.roles'))
@@ -76,7 +78,8 @@ class UserResource extends Resource
                     ->placeholder(__('users.no_roles')),
 
                 TextColumn::make('id')
-                    ->label('ID'),
+                    ->label('ID')
+                    ->sortable(),
             ])
             ->defaultSort('id')
             ->recordActions([

@@ -7,6 +7,13 @@ title: Lista użytkowników
 Wpisz w pole wyszukiwania imię, nazwisko lub adres e-mail.
 Lista pokaże tylko pasujące konta.
 
+## Sortowanie
+
+Kliknij nagłówek kolumny **Imię i nazwisko**, **E-mail** lub **ID**, aby
+posortować listę rosnąco. Kolejne kliknięcie odwraca kierunek. Kolumna
+**Imię i nazwisko** sortuje najpierw według nazwiska, a potem według imienia.
+Bez wybranego sortowania lista jest uporządkowana według ID.
+
 ## Edycja konta
 
 Kliknij **Edytuj** w wierszu użytkownika, aby otworzyć formularz jego danych.
