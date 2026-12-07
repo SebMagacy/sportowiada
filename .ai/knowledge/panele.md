@@ -7,7 +7,7 @@ Zweryfikowano: 2026-12-07 @ 7dfdd96
 - `AdminPanelProvider`: id `panel`, ścieżka `/admin`, marka „Rogacki”, globalne wyszukiwanie wyłączone. Własne strony logowania, rejestracji i resetu hasła w `app/Filament/Pages`. Logowanie, rejestracja i reset hasła działają tylko w Filamencie, bez osobnych tras Blade. (`app/Providers/Filament/AdminPanelProvider.php`, rozdz. 48–49)
 - Publiczna część poza Filamentem: tylko `/` (Blade + Vue) i `POST /logout`. (`routes/web.php`)
 - Wspólny pasek list i akcje zbiorcze: `App\Filament\Actions\CatalogBulkActionGroup`, używany we wszystkich zasobach. (rozdz. 43, 45, #29)
-- Lista użytkowników: sortowalne kolumny Imię i nazwisko (`last_name`, potem `first_name`, bo `full_name` to akcesor), E-mail i ID. Role bez sortowania, domyślnie `defaultSort('id')`. (`app/Filament/Resources/Users/UserResource.php`, rozdz. 57, #69)
+- Lista użytkowników: sortowalne kolumny Imię i nazwisko (`last_name`, potem `first_name`, bo `full_name` to akcesor), E-mail i ID. Role bez sortowania, domyślnie `defaultSort('id')`, przy którym żaden nagłówek nie jest oznaczony jako aktywny. (`app/Filament/Resources/Users/UserResource.php`, rozdz. 57, #69)
 
 ## Motyw
 

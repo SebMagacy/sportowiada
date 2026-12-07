@@ -26,4 +26,5 @@ Artykuł listy ma sekcję o sortowaniu w wersji [polskiej](pomoc/pl/lista-uzytko
 
 - Testy w `FilamentUserTest` sprawdzają sortowanie rosnąco i malejąco po imieniu i nazwisku (z dwiema osobami o tym samym nazwisku), po adresie e-mail oraz domyślną kolejność po ID i sortowanie malejące. Test `test_sorting_applies_to_search_results` sprawdza, że sortowanie porządkuje wyniki wyszukiwania i nie przywraca odfiltrowanych kont.
 - Polecenie `php artisan test --compact --filter="test_users_are_sorted|test_sorting_applies_to_search_results" tests/Feature/FilamentUserTest.php` zakończyło się wynikiem **4 zaliczonych testów i 19 asercji**.
-- Otwarte: testy działają na SQLite, aplikacja na MySQL, więc kolejność polskich znaków zależy od collation bazy. Nie sprawdzono, czy Filament wskazuje nagłówek ID przy samym `defaultSort`.
+- Ręcznie sprawdzono, że przy samym `defaultSort('id')` żaden nagłówek nie jest oznaczony jako aktywny. Filament wskazuje kolumnę i kierunek dopiero po kliknięciu nagłówka. Zgadza się to z kryterium akceptacji: bez aktywnego sortowania obowiązuje kolejność domyślna.
+- Otwarte: testy działają na SQLite, aplikacja na MySQL, więc kolejność polskich znaków zależy od collation bazy.
