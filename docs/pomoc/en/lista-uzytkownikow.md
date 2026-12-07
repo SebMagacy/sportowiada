@@ -7,6 +7,13 @@ title: User list
 Type a first name, last name or email address in the search field.
 The list shows only matching accounts.
 
+## Sorting
+
+Click the **Full name**, **Email** or **ID** column header to sort the list
+in ascending order. Click it again to reverse the direction. The **Full name**
+column sorts by last name first, then by first name.
+Without a selected sort, the list is ordered by ID.
+
 ## Editing an account
 
 Click **Edit** in a user's row to open their details.
