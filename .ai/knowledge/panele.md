@@ -1,6 +1,6 @@
 # Panele Filament
 
-Zweryfikowano: 2026-12-08 @ 0d0f436
+Zweryfikowano: 2026-12-08 @ 10979c3
 
 ## Panel administracyjny
 
@@ -17,7 +17,7 @@ Zweryfikowano: 2026-12-08 @ 0d0f436
 
 - Preferencja w `users.panel_locale` (`pl` / `en` / `de`), wybierana w menu użytkownika. Puste pole oznacza język domyślny. (rozdz. 54, #60)
 - `SetPanelLocale` działa jako persistent middleware Livewire (`isPersistent: true`). Nie przywraca locale w `finally`, bo Livewire uruchamia persistent middleware przed obsługą komponentu. (rozdz. 54)
-- Tłumaczenia: `lang/{pl,en,de}/*.php` i `lang/pl.json`.
+- Tłumaczenia tylko w `lang/{pl,en,de}/*.php`. Pliki `lang/*.json` usunięto, żeby tłumaczenia miały jedno źródło. Każdy nowy klucz trzeba dodać we wszystkich trzech językach. (#68)
 
 ## Panel Pomoc
 

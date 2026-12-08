@@ -367,3 +367,11 @@ Ostatni potwierdzony odczyt kontrolera wskazywał `paginate(1)`. Nie potwierdzon
 4. Wykonać pozostałe kontrole odpowiednie do końcowych zmian i przygotować osobny commit etapu przez użytkownika.
 
 Tłumaczenia innych obszarów aplikacji oraz wygląd przycisków pozostają do osobnego ustalenia. Komunikaty logowania z kontrolera zostały już przeniesione do tłumaczeń i sprawdzone w zakresie opisanym w punkcie 8.8. Rozdział 2 zachowuje początkowy plan, rozdziały 4–5 opisują pierwszą wersję korzystającą z JSON, a rozdział 8 przedstawia wykonane później przeniesienie do plików obszarowych.
+
+## 10. Jedno źródło tłumaczeń — #68 — 08.12.2026
+
+Decyzja użytkownika w #68: tłumaczenia są tylko w plikach `lang/{pl,en,de}/*.php`. Zastępuje to ustalenie z punktu 8.3 o pozostawieniu `lang/pl.json` jako wspólnego słownika.
+
+Plik `lang/pl.json` usunięto. Zawierał klucz `Actions`, przeniesiony do `panel.bulk_actions` (opis w [[45-pasek-narzedzi-list-filament]]), oraz nieużywane klucze `Sort ascending`, `Sort descending` i `Reset sorting`, które zostały po komponencie sortowania z rozdziału 19 i usuniętym panelu legacy-admin. Przed usunięciem `git grep` w `app` i `resources` nie wykazał żadnych odwołań.
+
+Sprawdzenia wykonane przez użytkownika: `CatalogBulkActionGroupTest`, `FilamentPanelLocaleTest` i `FilamentUserTest` przeszły po usunięciu pliku (37 testów, 160 asercji).
