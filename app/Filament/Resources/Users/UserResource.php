@@ -7,6 +7,7 @@ use App\Filament\Actions\CatalogBulkActionGroup;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Tables\LocalizedCollationSort;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\DeleteBulkAction;
@@ -65,12 +66,19 @@ class UserResource extends Resource
                 TextColumn::make('full_name')
                     ->label(__('users.full_name'))
                     ->searchable(['first_name', 'last_name'])
-                    ->sortable(['last_name', 'first_name']),
+                    ->sortable(
+                        query: LocalizedCollationSort::by([
+                            'last_name',
+                            'first_name',
+                        ]),
+                    ),
 
                 TextColumn::make('email')
                     ->label(__('users.email'))
                     ->searchable()
-                    ->sortable(),
+                    ->sortable(
+                        query: LocalizedCollationSort::by(['email']),
+                    ),
 
                 TextColumn::make('roles.name')
                     ->label(__('users.roles'))
