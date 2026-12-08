@@ -429,4 +429,7 @@ Etykietę ustawia `setUp()`, więc zależy od języka aplikacji w chwili utworze
 Weryfikacja wykonana przez użytkownika:
 
 - `CatalogBulkActionGroupTest`: przed zmianą klasy wariant `de` nie przechodził (`'Actions'` zamiast `'Aktionen'`), a po zmianie przechodzą wszystkie 3 warianty;
-- ręcznie: menu na liście użytkowników ma etykietę „Działania”, „Actions” i „Aktionen” w odpowiednich językach panelu.
+- ręcznie: menu na liście użytkowników ma etykietę „Działania”, „Actions” i „Aktionen” w odpowiednich językach panelu;
+- `vendor/bin/pint --dirty --format agent`: jedna poprawka (`single_blank_line_at_eof` w `CatalogBulkActionGroupTest.php`);
+- PHPStan w GrumPHP przy obu commitach przeszedł;
+- pełny zestaw `php artisan test --compact`: 283 testy zaliczone, 2 pominięte, 1707 asercji.

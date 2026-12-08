@@ -1,6 +1,6 @@
 # Panele Filament
 
-Zweryfikowano: 2026-12-08 @ 10979c3
+Zweryfikowano: 2026-12-08 @ 97b0183
 
 ## Panel administracyjny
 
