@@ -412,3 +412,24 @@ GitHub potwierdził aktualizację obu zgłoszeń. Weryfikacja mobilna nie jest j
 Na wyraźne polecenie użytkownika asystent porównał aktualne kryteria z kodem i zapisanymi wynikami, zaznaczył checklistę oraz zamknął #34 jako ukończone. GitHub potwierdził stan `closed` z powodem `completed`. Podstawą były wcześniejsze ręczne sprawdzenia paska, klawiatury, wyszukiwania i anulowania, testy pięciu list (103 przypadki, 677 asercji) oraz ostatni pełny zestaw użytkownika (200 zaliczonych, 1207 asercji, 2 pominięte przypadki MySQL). W tym kroku testów nie uruchamiano ponownie.
 
 Podsumowanie zgłoszenia wskazuje commity `cefefff`, `f9dbb0a` i `0eea1d5`. Przekazany przez użytkownika push do `0eea1d5` potwierdza publikację ostatnich poprawek. Weryfikacja mobilna pozostaje w #51, a pełny audyt klawiatury wszystkich widoków w #52. Zachowano opis ograniczeń niestandardowego `x-teleport` oraz niepotwierdzonego wyrównania nagłówka we wszystkich szerokich rozmiarach okna. Zamknięcie nie oznacza ukończenia #29 ani powiązanych zgłoszeń. Ten wpis i wcześniejsze przeniesienie zakresu do #51 pozostają lokalnymi zmianami dokumentacji do zapisania w Git.
+
+## Etykieta menu w trzech językach — #68 — 08.12.2026
+
+Etykieta `__('Actions')` z sekcji „Etykieta menu — potwierdzona” miała tłumaczenie tylko w `lang/pl.json`. W panelu `de` Laravel zwracał sam klucz, więc menu miało napis „Actions”.
+
+Zmiany:
+
+- `lang/{pl,en,de}/panel.php`: klucz `bulk_actions` z wartościami „Działania”, „Actions” i „Aktionen”;
+- `CatalogBulkActionGroup::setUp()`: `label(__('panel.bulk_actions'))`;
+- `docs/pomoc/de/lista-uzytkownikow.md`: „Actions” → „Aktionen”;
+- usunięto `lang/pl.json` (opis w [[15-polskie-tlumaczenia#10. Jedno źródło tłumaczeń — #68 — 08.12.2026]]).
+
+Etykietę ustawia `setUp()`, więc zależy od języka aplikacji w chwili utworzenia grupy. Język panelu ustawia wcześniej `SetPanelLocale`, co sprawdza `FilamentPanelLocaleTest`.
+
+Weryfikacja wykonana przez użytkownika:
+
+- `CatalogBulkActionGroupTest`: przed zmianą klasy wariant `de` nie przechodził (`'Actions'` zamiast `'Aktionen'`), a po zmianie przechodzą wszystkie 3 warianty;
+- ręcznie: menu na liście użytkowników ma etykietę „Działania”, „Actions” i „Aktionen” w odpowiednich językach panelu;
+- `vendor/bin/pint --dirty --format agent`: jedna poprawka (`single_blank_line_at_eof` w `CatalogBulkActionGroupTest.php`);
+- PHPStan w GrumPHP przy obu commitach przeszedł;
+- pełny zestaw `php artisan test --compact`: 283 testy zaliczone, 2 pominięte, 1707 asercji.

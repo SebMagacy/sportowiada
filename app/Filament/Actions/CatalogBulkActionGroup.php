@@ -10,7 +10,7 @@ class CatalogBulkActionGroup extends BulkActionGroup
     {
         parent::setUp();
 
-        $this->label(__('Actions'));
+        $this->label(__('panel.bulk_actions'));
         $this->labeledFrom(null);
 
         $this->extraAttributes([

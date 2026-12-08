@@ -27,7 +27,7 @@ Die Aktion ist nur für Personen mit den erforderlichen Berechtigungen sichtbar.
 ## Konten löschen
 
 Markieren Sie die Konten in der ersten Spalte und wählen Sie
-**Actions** → **Ausgewählte löschen**. Diese Option steht nur Personen
+**Aktionen** → **Ausgewählte löschen**. Diese Option steht nur Personen
 mit der Berechtigung zum Löschen von Konten zur Verfügung.
 
 ## Benutzer hinzufügen
