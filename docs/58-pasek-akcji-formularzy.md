@@ -8,6 +8,7 @@ Formularze dodawania i edycji wszystkich zasobów panelu mają jeden pasek akcji
 
 1. Aktualizacja zgłoszenia #74 o zaakceptowane decyzje i utworzenie gałęzi `74-pasek-akcji-formularzy`.
 2. Centralizacja pomocy kontekstowej w `ContextHelpAction`.
+3. Rejestracja pomocy na wszystkich listach.
 
 ## Pomoc kontekstowa bez artykułu
 
@@ -35,6 +36,20 @@ return HelpAction::forDocumentable($documentable, self::PANEL_ID)
 
 Wyjątek pilnował wcześniej kompletności tłumaczeń. Teraz brak wersji językowej ukryłby przycisk tylko w jednym języku, dlatego test sprawdza, że katalogi `docs/pomoc/pl`, `en` i `de` zawierają te same pliki.
 
+## Pomoc na listach
+
+Każda lista rejestruje pomoc w `getHeaderActions()` za akcją dodawania, z jawnym identyfikatorem artykułu:
+
+| Lista | Identyfikator | Artykuł |
+| --- | --- | --- |
+| `ListUsers` | `lista-uzytkownikow` | jest |
+| `ListDisciplines` | `lista-dyscyplin` | brak |
+| `ListLeagues` | `lista-lig` | brak |
+| `ListSeasons` | `lista-sezonow` | brak |
+| `ListRoles` | `lista-rol` | brak |
+
+Bez artykułu przycisk jest ukryty. Po dodaniu pliku `docs/pomoc/{pl,en,de}/<identyfikator>.md` przycisk pojawi się bez zmian w kodzie.
+
 ## Weryfikacja
 
 | Sprawdzenie | Wynik | Źródło |
@@ -43,3 +58,6 @@ Wyjątek pilnował wcześniej kompletności tłumaczeń. Teraz brak wersji języ
 | Testy pomocy w `FilamentUserTest` (`--filter=help`) | 6 testów zaliczonych | użytkownik |
 | Testy pomocy w `FilamentCreateUserTest` (`--filter=help`) | 1 test zaliczony | użytkownik |
 | `vendor/bin/pint --dirty --format agent` | bez uwag | użytkownik |
+| `ContextHelpActionTest` po kroku 3: akcja `help` zarejestrowana i ukryta na listach dyscyplin, lig, sezonów i ról | 8 testów zaliczonych | użytkownik |
+| Testy dyscyplin, lig, sezonów i ról po dodaniu pomocy do list | 106 testów zaliczonych | użytkownik |
+| `vendor/bin/pint --dirty --format agent` po kroku 3 | bez uwag | użytkownik |

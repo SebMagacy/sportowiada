@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Seasons\Pages;
 
+use App\Filament\Actions\ContextHelpAction;
 use App\Filament\Resources\Seasons\SeasonResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
@@ -40,6 +41,7 @@ class ListSeasons extends ListRecords
             CreateAction::make()
                 ->label(__('seasons.create_title'))
                 ->hidden(fn (): bool => $this->isCatalogEmpty()),
+            ContextHelpAction::make('lista-sezonow'),
         ];
     }
 

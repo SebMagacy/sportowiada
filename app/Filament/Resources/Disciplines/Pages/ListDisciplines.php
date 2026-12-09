@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Disciplines\Pages;
 
+use App\Filament\Actions\ContextHelpAction;
 use App\Filament\Resources\Disciplines\DisciplineResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
@@ -40,6 +41,7 @@ class ListDisciplines extends ListRecords
             CreateAction::make()
                 ->label(__('disciplines.create_title'))
                 ->hidden(fn (): bool => $this->isCatalogEmpty()),
+            ContextHelpAction::make('lista-dyscyplin'),
         ];
     }
 

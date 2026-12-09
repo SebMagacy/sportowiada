@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Leagues\Pages;
 
+use App\Filament\Actions\ContextHelpAction;
 use App\Filament\Resources\Leagues\LeagueResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
@@ -40,6 +41,7 @@ class ListLeagues extends ListRecords
             CreateAction::make()
                 ->label(__('leagues.create'))
                 ->hidden(fn (): bool => $this->isCatalogEmpty()),
+            ContextHelpAction::make('lista-lig'),
         ];
     }
 

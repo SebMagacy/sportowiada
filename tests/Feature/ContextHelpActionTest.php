@@ -3,15 +3,23 @@
 namespace Tests\Feature;
 
 use App\Filament\Actions\ContextHelpAction;
+use App\Filament\Resources\Disciplines\Pages\ListDisciplines;
+use App\Filament\Resources\Leagues\Pages\ListLeagues;
+use App\Filament\Resources\Roles\Pages\ListRoles;
+use App\Filament\Resources\Seasons\Pages\ListSeasons;
 use Filament\Facades\Filament;
 use Guava\FilamentKnowledgeBase\Actions\HelpAction;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\File;
+use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Finder\SplFileInfo;
 use Tests\TestCase;
 
 class ContextHelpActionTest extends TestCase
 {
+    use LazilyRefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -60,5 +68,31 @@ class ContextHelpActionTest extends TestCase
         $this->assertNotEmpty($articles('pl'));
         $this->assertSame($articles('pl'), $articles('en'));
         $this->assertSame($articles('pl'), $articles('de'));
+    }
+
+    /**
+     * @param  class-string  $page
+     */
+    #[DataProvider('listPagesWithoutArticles')]
+    public function test_list_page_registers_hidden_help_without_article(string $page): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+
+        Livewire::test($page)
+            ->assertActionExists('help')
+            ->assertActionHidden('help');
+    }
+
+    /**
+     * @return array<string, array{0: class-string}>
+     */
+    public static function listPagesWithoutArticles(): array
+    {
+        return [
+            'disciplines' => [ListDisciplines::class],
+            'leagues' => [ListLeagues::class],
+            'seasons' => [ListSeasons::class],
+            'roles' => [ListRoles::class],
+        ];
     }
 }

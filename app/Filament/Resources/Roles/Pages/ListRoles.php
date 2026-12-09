@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Roles\Pages;
 
+use App\Filament\Actions\ContextHelpAction;
 use App\Filament\Resources\Roles\RoleResource;
 use BezhanSalleh\FilamentShield\Resources\Roles\Pages\ListRoles as ShieldListRoles;
 use Filament\Actions\CreateAction;
@@ -40,6 +41,7 @@ class ListRoles extends ShieldListRoles
             CreateAction::make()
                 ->label(__('roles.create_title'))
                 ->hidden(fn (): bool => $this->isCatalogEmpty()),
+            ContextHelpAction::make('lista-rol'),
         ];
     }
 
