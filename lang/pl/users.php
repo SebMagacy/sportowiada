@@ -6,10 +6,6 @@ return [
 
     'create_title' => 'Dodaj użytkownika',
     'edit_title' => 'Edytuj użytkownika',
-    'apply' => 'Zapisz',
-    'save_options' => 'Opcje zapisu',
-    'save_and_close' => 'Zapisz i zamknij',
-    'save_and_create_another' => 'Zapisz i dodaj kolejnego',
     'delete_selected_title' => 'Usuń zaznaczonych użytkowników',
 
     'first_name' => 'Imię',

@@ -9,6 +9,7 @@ Formularze dodawania i edycji wszystkich zasobów panelu mają jeden pasek akcji
 1. Aktualizacja zgłoszenia #74 o zaakceptowane decyzje i utworzenie gałęzi `74-pasek-akcji-formularzy`.
 2. Centralizacja pomocy kontekstowej w `ContextHelpAction`.
 3. Rejestracja pomocy na wszystkich listach.
+4. Wspólne tłumaczenia akcji formularzy.
 
 ## Pomoc kontekstowa bez artykułu
 
@@ -50,6 +51,22 @@ Każda lista rejestruje pomoc w `getHeaderActions()` za akcją dodawania, z jawn
 
 Bez artykułu przycisk jest ukryty. Po dodaniu pliku `docs/pomoc/{pl,en,de}/<identyfikator>.md` przycisk pojawi się bez zmian w kodzie.
 
+## Wspólne tłumaczenia akcji
+
+Etykiety paska akcji są w `lang/{pl,en,de}/actions.php`, wspólnym dla wszystkich zasobów i neutralnym względem rodzaju rekordu:
+
+| Klucz | PL | EN | DE |
+| --- | --- | --- | --- |
+| `apply` | Zastosuj | Apply | Übernehmen |
+| `save_and_close` | Zapisz i zamknij | Save and close | Speichern und schließen |
+| `save_options` | Opcje zapisu | Save options | Speicheroptionen |
+| `save_and_create_another` | Zapisz i dodaj następny | Save and add another | Speichern und neu anlegen |
+| `close` | Zamknij | Close | Schließen |
+
+`CreateUser` korzysta już z kluczy `actions.*`, a odpowiadające im klucze usunięto z `users.php`. Przycisk dawniej opisany jako „Zapisz” ma teraz etykietę „Zastosuj”. Klucz `close` wykorzysta wspólny pasek akcji w kolejnym kroku.
+
+`ActionTranslationsTest` czyta pliki `actions.php` bezpośrednio przez `File::getRequire()`, a nie przez `__()`. Przy brakującym kluczu `__()` podstawiłby tekst z języka zapasowego i test fałszywie by przeszedł.
+
 ## Weryfikacja
 
 | Sprawdzenie | Wynik | Źródło |
@@ -61,3 +78,5 @@ Bez artykułu przycisk jest ukryty. Po dodaniu pliku `docs/pomoc/{pl,en,de}/<ide
 | `ContextHelpActionTest` po kroku 3: akcja `help` zarejestrowana i ukryta na listach dyscyplin, lig, sezonów i ról | 8 testów zaliczonych | użytkownik |
 | Testy dyscyplin, lig, sezonów i ról po dodaniu pomocy do list | 106 testów zaliczonych | użytkownik |
 | `vendor/bin/pint --dirty --format agent` po kroku 3 | bez uwag | użytkownik |
+| `ActionTranslationsTest` i `FilamentCreateUserTest` po kroku 4 | 23 testy zaliczone | użytkownik |
+| `vendor/bin/pint --dirty --format agent` po kroku 4 | poprawione końce linii, bez innych uwag | użytkownik |

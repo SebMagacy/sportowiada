@@ -44,7 +44,7 @@ class CreateUser extends CreateRecord
     {
         return [
             Action::make('apply')
-                ->label(__('users.apply'))
+                ->label(__('actions.apply'))
                 ->icon(Heroicon::OutlinedBookmarkSquare)
                 ->authorize(fn (): bool => UserResource::canEdit(new User))
                 ->action(function (): void {
@@ -58,17 +58,17 @@ class CreateUser extends CreateRecord
                 }),
             ActionGroup::make([
                 $this->getCreateFormAction()
-                    ->label(__('users.save_and_close'))
+                    ->label(__('actions.save_and_close'))
                     ->icon(Heroicon::OutlinedCheckCircle)
                     ->submit(null)
                     ->action('create'),
                 ...($this->canCreateAnother() ? [
                     $this->getCreateAnotherFormAction()
-                        ->label(__('users.save_and_create_another'))
+                        ->label(__('actions.save_and_create_another'))
                         ->icon(Heroicon::OutlinedPlusCircle),
                 ] : []),
             ])
-                ->label(__('users.save_options'))
+                ->label(__('actions.save_options'))
                 ->button()
                 ->dropdownPlacement('bottom-start')
                 ->color('gray'),
