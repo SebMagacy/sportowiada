@@ -1,0 +1,45 @@
+# 58. Wspólny pasek akcji formularzy i pomoc kontekstowa — issue #74
+
+## Cel
+
+Formularze dodawania i edycji wszystkich zasobów panelu mają jeden pasek akcji nad formularzem: Zastosuj, Zapisz i zamknij, opcjonalne menu dodatkowych opcji zapisu, Zamknij oraz Pomoc po prawej stronie. Usuwanie rekordów odbywa się wyłącznie z poziomu list. Pomoc kontekstowa jest obsługiwana centralnie i ukrywana, gdy artykuł nie istnieje. Zakres, decyzje i kryteria akceptacji zapisano w [zgłoszeniu #74](https://github.com/SebMagacy/sportowiada/issues/74).
+
+## Wykonane kroki
+
+1. Aktualizacja zgłoszenia #74 o zaakceptowane decyzje i utworzenie gałęzi `74-pasek-akcji-formularzy`.
+2. Centralizacja pomocy kontekstowej w `ContextHelpAction`.
+
+## Pomoc kontekstowa bez artykułu
+
+Wcześniej [ContextHelpAction.php](../app/Filament/Actions/ContextHelpAction.php) przekazywał identyfikator artykułu do `HelpAction::forDocumentable()`. Gdy artykułu brakowało w bieżącym języku, Guava zgłaszała wyjątek i strona się nie otwierała.
+
+Teraz metoda `make(?string $article): Action` sama sprawdza artykuł:
+
+```php
+$documentable = $article === null
+    ? null
+    : KnowledgeBase::model()::query()->find(self::PANEL_ID.'.'.$article);
+
+if ($documentable === null) {
+    return Action::make('help')->hidden();
+}
+
+return HelpAction::forDocumentable($documentable, self::PANEL_ID)
+```
+
+- `KnowledgeBase::model()` zwraca model Guavy z artykułami z `docs/pomoc/<język>`. `find()` wykonuje to samo wyszukiwanie co Guava, ale przy braku wyniku zwraca `null` zamiast zgłaszać wyjątek.
+- Znaleziony artykuł trafia do `forDocumentable()` jako gotowy obiekt, więc Guava nie wyszukuje go ponownie.
+- Brak artykułu albo `null` daje ukrytą zwykłą akcję o nazwie `help`. Strony nie sprawdzają dostępności pomocy, tylko podają identyfikator artykułu. Po dodaniu artykułu przycisk pojawi się bez zmian w kodzie.
+- `catalog-toolbar` przenosi na prawą stronę tylko `HelpAction`. Ukryta zwykła akcja trafia do lewej grupy, ale się nie wyświetla.
+- Konfiguracja okna (`generic()`, fokus, klasa `catalog-help-modal`) pozostała bez zmian.
+
+Wyjątek pilnował wcześniej kompletności tłumaczeń. Teraz brak wersji językowej ukryłby przycisk tylko w jednym języku, dlatego test sprawdza, że katalogi `docs/pomoc/pl`, `en` i `de` zawierają te same pliki.
+
+## Weryfikacja
+
+| Sprawdzenie | Wynik | Źródło |
+| --- | --- | --- |
+| `ContextHelpActionTest`: widoczna akcja dla istniejącego artykułu, ukryta dla brakującego i `null`, zgodność plików PL/EN/DE | 4 testy zaliczone | użytkownik |
+| Testy pomocy w `FilamentUserTest` (`--filter=help`) | 6 testów zaliczonych | użytkownik |
+| Testy pomocy w `FilamentCreateUserTest` (`--filter=help`) | 1 test zaliczony | użytkownik |
+| `vendor/bin/pint --dirty --format agent` | bez uwag | użytkownik |
