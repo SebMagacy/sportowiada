@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Auth\Notifications\ResetPassword as ResetPasswordNotification;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification as Toast;
@@ -41,7 +43,7 @@ class FilamentCreateUserTest extends TestCase
         app()->setLocale($locale);
         Notification::fake();
 
-        Livewire::test(CreateUser::class)->fillForm($this->validData())->call('create')
+        Livewire::test(CreateUser::class)->fillForm($this->validData())->callAction('create')
             ->assertHasNoFormErrors()->assertRedirect(UserResource::getUrl('index'))
             ->assertNotified(Toast::make()->title(__('users.created'))
                 ->body(__('users.password_link_sent'))->success());
@@ -114,7 +116,7 @@ class FilamentCreateUserTest extends TestCase
         Exceptions::fake();
         Notification::shouldReceive('sendNow')->once()->andThrow($exception);
 
-        Livewire::test(CreateUser::class)->fillForm($this->validData())->call('create')
+        Livewire::test(CreateUser::class)->fillForm($this->validData())->callAction('create')
             ->assertHasNoFormErrors()->assertRedirect(UserResource::getUrl('index'))
             ->assertNotified(Toast::make()->title(__('users.created'))
                 ->body(__('users.password_link_failed'))->warning());
@@ -252,7 +254,7 @@ class FilamentCreateUserTest extends TestCase
             ->callAction('apply')
             ->assertHasFormErrors(['first_name', 'last_name', 'email'])
             ->fillForm($this->validData())
-            ->call('create')
+            ->callAction('create')
             ->assertHasNoFormErrors()
             ->assertRedirect(UserResource::getUrl('index'));
 
@@ -261,21 +263,82 @@ class FilamentCreateUserTest extends TestCase
         Notification::assertSentToOnce($created, ResetPasswordNotification::class);
     }
 
-    public function test_save_without_update_permission_is_hidden_and_cannot_create_account(): void
+    public function test_apply_after_failed_save_and_close_opens_edit_form(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        Notification::fake();
+
+        $page = Livewire::test(CreateUser::class)
+            ->fillForm(['first_name' => '', 'last_name' => '', 'email' => ''])
+            ->callAction('create')
+            ->assertHasFormErrors(['first_name', 'last_name', 'email'])
+            ->assertNoRedirect()
+            ->fillForm($this->validData())
+            ->callAction('apply')
+            ->assertHasNoFormErrors();
+
+        $created = User::where('email', 'nowe.konto@example.test')->sole();
+        $page->assertRedirect(UserResource::getUrl('edit', ['record' => $created]));
+        $this->assertDatabaseCount('users', 2);
+    }
+
+    public function test_apply_without_update_permission_creates_account_and_returns_to_list(): void
     {
         $this->actingAs($this->createUserCreator());
         Notification::fake();
 
         Livewire::test(CreateUser::class)
             ->fillForm($this->validData())
-            ->assertActionHidden('apply')
-            ->call('mountAction', 'apply')
-            ->assertActionNotMounted()
-            ->assertNoRedirect();
+            ->assertActionVisible('apply')
+            ->callAction('apply')
+            ->assertHasNoFormErrors()
+            ->assertRedirect(UserResource::getUrl('index'));
 
-        $this->assertDatabaseCount('users', 1);
-        $this->assertDatabaseCount('password_reset_tokens', 0);
-        Notification::assertNothingSent();
+        $created = User::where('email', 'nowe.konto@example.test')->sole();
+        $this->assertDatabaseCount('users', 2);
+        Notification::assertSentToOnce($created, ResetPasswordNotification::class);
+    }
+
+    public function test_form_submit_works_like_apply(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        Notification::fake();
+
+        $page = Livewire::test(CreateUser::class)
+            ->fillForm($this->validData())
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $created = User::where('email', 'nowe.konto@example.test')->sole();
+        $page->assertRedirect(UserResource::getUrl('edit', ['record' => $created]));
+    }
+
+    public function test_toolbar_shows_standard_actions_without_form_actions(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+
+        $page = Livewire::test(CreateUser::class)
+            ->assertActionVisible('apply')
+            ->assertActionHasLabel('apply', __('actions.apply'))
+            ->assertActionHasLabel('create', __('actions.save_and_close'))
+            ->assertActionHasLabel('createAnother', __('actions.save_and_create_another'))
+            ->assertActionHasLabel('cancel', __('actions.close'))
+            ->assertActionHasColor('cancel', 'danger')
+            ->assertActionHasUrl('cancel', UserResource::getUrl('index'))
+            ->assertActionDoesNotExist('delete')
+            ->assertDontSee('fi-sc-actions', false)
+            ->instance();
+
+        [$apply, $saveOptions, $close, $help] = $page->getCachedHeaderActions();
+
+        $this->assertSame('apply', $apply->getName());
+        $this->assertInstanceOf(ActionGroup::class, $saveOptions);
+        $this->assertSame(__('actions.save_options'), $saveOptions->getLabel());
+        $this->assertSame(
+            ['create', 'createAnother'],
+            array_map(fn (Action $action): string => $action->getName(), $saveOptions->getActions()),
+        );
+        $this->assertSame(['cancel', 'help'], [$close->getName(), $help->getName()]);
     }
 
     public function test_creator_without_update_permission_can_save_and_close(): void
@@ -286,7 +349,7 @@ class FilamentCreateUserTest extends TestCase
 
         Livewire::test(CreateUser::class)
             ->fillForm($this->validData())
-            ->call('create')
+            ->callAction('create')
             ->assertHasNoFormErrors()
             ->assertRedirect(UserResource::getUrl('index'))
             ->assertNotified(Toast::make()->title(__('users.created'))
@@ -306,7 +369,7 @@ class FilamentCreateUserTest extends TestCase
 
         Livewire::test(CreateUser::class)
             ->fillForm($this->validData())
-            ->call('createAnother')
+            ->callAction('createAnother')
             ->assertHasNoFormErrors()
             ->assertNoRedirect()
             ->assertFormSet(['first_name' => null, 'last_name' => null, 'email' => null])

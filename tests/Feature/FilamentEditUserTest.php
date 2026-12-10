@@ -6,6 +6,8 @@ use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -82,15 +84,107 @@ class FilamentEditUserTest extends TestCase
         $this->assertSame($before, $user->fresh()->getAttributes());
     }
 
-    public function test_cancel_is_available_without_saving_changes(): void
+    public function test_toolbar_shows_standard_actions_without_form_actions(): void
     {
         $this->actingAs($this->createPanelAdministrator());
         $user = User::factory()->create(['first_name' => 'Anna']);
-        Livewire::withHeaders(['Referer' => UserResource::getUrl('index')])
-            ->test(EditUser::class, ['record' => $user->id])->fillForm(['first_name' => 'Maria'])
-            ->assertSeeText(__('filament-panels::resources/pages/edit-record.form.actions.cancel.label'))
-            ->assertSee('window.history.back()', false);
+
+        $page = Livewire::test(EditUser::class, ['record' => $user->id])
+            ->fillForm(['first_name' => 'Maria'])
+            ->assertActionHasLabel('save', __('actions.apply'))
+            ->assertActionHasLabel('saveAndClose', __('actions.save_and_close'))
+            ->assertActionHasLabel('saveAndCreateAnother', __('actions.save_and_create_another'))
+            ->assertActionHasLabel('cancel', __('actions.close'))
+            ->assertActionHasColor('cancel', 'danger')
+            ->assertActionHasUrl('cancel', UserResource::getUrl('index'))
+            ->assertActionDoesNotExist('delete')
+            ->assertDontSee('fi-sc-actions', false)
+            ->instance();
+
+        [$apply, $saveOptions, $close, $help] = $page->getCachedHeaderActions();
+
+        $this->assertSame('save', $apply->getName());
+        $this->assertInstanceOf(ActionGroup::class, $saveOptions);
+        $this->assertSame(__('actions.save_options'), $saveOptions->getLabel());
+        $this->assertSame(
+            ['saveAndClose', 'saveAndCreateAnother'],
+            array_map(fn (Action $action): string => $action->getName(), $saveOptions->getActions()),
+        );
+        $this->assertSame(['cancel', 'help'], [$close->getName(), $help->getName()]);
         $this->assertSame('Anna', $user->fresh()->first_name);
+    }
+
+    public function test_save_and_create_another_saves_and_opens_create_form(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        $user = User::factory()->create(['first_name' => 'Anna']);
+
+        Livewire::test(EditUser::class, ['record' => $user->id])
+            ->fillForm(['first_name' => 'Maria'])
+            ->callAction('saveAndCreateAnother')
+            ->assertHasNoFormErrors()
+            ->assertRedirect(UserResource::getUrl('create'));
+
+        $this->assertSame('Maria', $user->fresh()->first_name);
+    }
+
+    public function test_save_and_create_another_is_hidden_without_create_permission(): void
+    {
+        $admin = $this->createPanelAdministrator();
+        $this->actingAs($admin);
+        $user = User::factory()->create();
+        $admin->roles()->firstOrFail()->revokePermissionTo('Create:User');
+        $admin->unsetRelation('roles');
+
+        Livewire::test(EditUser::class, ['record' => $user->id])
+            ->assertActionHidden('saveAndCreateAnother')
+            ->assertActionVisible('saveAndClose');
+    }
+
+    public function test_apply_saves_and_stays_on_edit_form(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        $user = User::factory()->create(['first_name' => 'Anna']);
+
+        Livewire::test(EditUser::class, ['record' => $user->id])
+            ->fillForm(['first_name' => 'Maria'])
+            ->callAction('save')
+            ->assertHasNoFormErrors()
+            ->assertNoRedirect();
+
+        $this->assertSame('Maria', $user->fresh()->first_name);
+    }
+
+    public function test_save_and_close_saves_and_returns_to_list(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        $user = User::factory()->create(['first_name' => 'Anna']);
+
+        Livewire::test(EditUser::class, ['record' => $user->id])
+            ->fillForm(['first_name' => 'Maria'])
+            ->callAction('saveAndClose')
+            ->assertHasNoFormErrors()
+            ->assertRedirect(UserResource::getUrl('index'));
+
+        $this->assertSame('Maria', $user->fresh()->first_name);
+    }
+
+    public function test_apply_after_failed_save_and_close_stays_on_edit_form(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        $user = User::factory()->create(['first_name' => 'Anna']);
+
+        Livewire::test(EditUser::class, ['record' => $user->id])
+            ->fillForm(['first_name' => ''])
+            ->callAction('saveAndClose')
+            ->assertHasFormErrors(['first_name' => 'required'])
+            ->assertNoRedirect()
+            ->fillForm(['first_name' => 'Maria'])
+            ->callAction('save')
+            ->assertHasNoFormErrors()
+            ->assertNoRedirect();
+
+        $this->assertSame('Maria', $user->fresh()->first_name);
     }
 
     public function test_missing_update_permission_blocks_action_page_and_save(): void
@@ -114,23 +208,6 @@ class FilamentEditUserTest extends TestCase
         $this->get(UserResource::getUrl('edit', ['record' => $user]))->assertRedirect(route('filament.panel.auth.login'));
         $this->actingAs($this->createPanelAdministrator());
         $this->get(UserResource::getUrl('edit', ['record' => 999999]))->assertNotFound();
-    }
-
-    public function test_standard_delete_action_respects_delete_permission(): void
-    {
-        $admin = $this->createPanelAdministrator();
-        $this->actingAs($admin);
-        $user = User::factory()->create();
-        $admin->roles()->firstOrFail()->revokePermissionTo('Delete:User');
-        $admin->unsetRelation('roles');
-        Livewire::test(EditUser::class, ['record' => $user->id])->assertActionHidden('delete')
-            ->call('mountAction', 'delete')->assertActionNotMounted();
-        $this->assertModelExists($user);
-        $admin->roles()->firstOrFail()->givePermissionTo('Delete:User');
-        $admin->unsetRelation('roles');
-        Livewire::test(EditUser::class, ['record' => $user->id])->callAction('delete')
-            ->assertRedirect(UserResource::getUrl('index'));
-        $this->assertModelMissing($user);
     }
 
     public function test_migration_preserves_existing_profiles_and_legacy_names(): void
