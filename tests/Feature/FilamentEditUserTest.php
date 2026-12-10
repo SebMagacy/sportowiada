@@ -242,4 +242,15 @@ class FilamentEditUserTest extends TestCase
             'email length' => [['email' => str_repeat('a', 245).'@example.test'], ['email' => 'max']],
         ];
     }
+
+    public function test_edit_form_tracks_unsaved_changes(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        $user = User::factory()->create();
+
+        $page = Livewire::test(EditUser::class, ['record' => $user->id])->instance();
+
+        $this->assertTrue(Filament::hasUnsavedChangesAlerts());
+        $this->assertNotEmpty($page->savedDataHash);
+    }
 }
