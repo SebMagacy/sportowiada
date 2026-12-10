@@ -12,6 +12,11 @@ Formularze dodawania i edycji wszystkich zasobów panelu mają jeden pasek akcji
 4. Wspólne tłumaczenia akcji formularzy.
 5. Traity wspólnego paska akcji formularzy.
 6. Migracja formularzy użytkowników.
+7. Test pomocy brakującej tylko w bieżącym języku.
+8. Ostrzeżenie o niezapisanych zmianach.
+9. Migracja formularzy dyscyplin.
+10. Migracja formularzy lig.
+11. Migracja formularzy sezonów.
 
 ## Pomoc kontekstowa bez artykułu
 
@@ -38,6 +43,14 @@ return HelpAction::forDocumentable($documentable, self::PANEL_ID)
 - Konfiguracja okna (`generic()`, fokus, klasa `catalog-help-modal`) pozostała bez zmian.
 
 Wyjątek pilnował wcześniej kompletności tłumaczeń. Teraz brak wersji językowej ukryłby przycisk tylko w jednym języku, dlatego test sprawdza, że katalogi `docs/pomoc/pl`, `en` i `de` zawierają te same pliki.
+
+Model artykułów Guavy (`FlatfileNode`) to model Sushi. Przy uruchomieniu wczytuje do pamięci artykuły z katalogu bieżącego języka. Na język zapasowy przechodzi tylko wtedy, gdy brakuje całego katalogu, a nie pojedynczego pliku. Test `test_article_missing_only_in_current_language_builds_hidden_help_action` sprawdza to na tymczasowym katalogu poza repozytorium:
+
+- w `en/` jest artykuł, w `pl/` go brakuje;
+- w języku `en` powstaje `HelpAction`, co potwierdza, że fixture działa;
+- w języku `pl` akcja `help` jest ukryta, bez wyjątku i bez wersji angielskiej.
+
+Po zmianie języka test wywołuje `Model::clearBootedModels()`, żeby Sushi wczytał artykuły ponownie. W `tearDown()` przywraca ścieżkę dokumentacji, język i stan modeli oraz usuwa katalog tymczasowy.
 
 ## Pomoc na listach
 
@@ -122,6 +135,58 @@ Testy:
 
 Brak klasy `fi-sc-actions` potwierdza brak dolnych przycisków. Tymczasowy test potwierdził, że niezmigrowana strona `EditLeague` tę klasę renderuje, więc asercja nie przechodzi na pusto.
 
+## Formularze dyscyplin
+
+`CreateDiscipline` i `EditDiscipline` używają traitów paska i podają artykuły `dodawanie-dyscypliny` oraz `edycja-dyscypliny`. Usunięto z nich `getHeader()`, przekierowanie na listę po dodaniu i akcję „Usuń”.
+
+Dyscypliny usuwa się wyłącznie z listy przez `DeleteBulkAction`, który korzysta z `DeleteDisciplines`. Blokada usuwania dyscypliny używanej przez ligi i jej komunikaty działają bez zmian. Klucze `disciplines.delete_blocked_title` i `delete_blocked_body` należały tylko do usuniętej akcji w edycji, dlatego je usunięto. Lista korzysta z kluczy `bulk_delete_blocked_*`.
+
+Zmiany w `FilamentDisciplineTest`:
+
+- usuwanie rekordu z mediami i plikiem sprawdza teraz lista;
+- usunięto testy usuwania z edycji: odmowę z ligą po polsku i angielsku pokrywa `test_bulk_delete_preserves_mixed_selection_and_media`, a uprawnienia `test_bulk_delete_requires_individual_delete_permission…`;
+- test nieprzechwytywania niezwiązanego błędu bazy obejmuje tylko listę.
+
+Nowy `RecordFormToolbarTest` sprawdza pasek wszystkich zmigrowanych zasobów przez data provider: kolejność akcji, pozycje menu „Opcje zapisu”, „Zamknij” na listę w kolorze `danger`, brak `delete` i brak przycisków pod formularzem. Warianty zapisu i przekierowań sprawdzają testy użytkowników, ponieważ pochodzą z tych samych traitów.
+
+## Formularze lig
+
+`CreateLeague` i `EditLeague` używają traitów paska i podają artykuły `dodawanie-ligi` oraz `edycja-ligi`. Usunięto z nich `getHeader()`, akcję „Usuń” i `EditLeague::getRedirectUrl()`. To przekierowanie prowadziło po każdym zapisie na listę, co jest sprzeczne z zachowaniem „Zastosuj”.
+
+Zmiany w `FilamentLeagueTest`:
+
+- zapis w edycji (`save`) nie przekierowuje;
+- testy potwierdzenia, anulowania i potwierdzonego usuwania działają na liście (`DeleteBulkAction`): ligę usuwa się dopiero po potwierdzeniu, a jej dyscyplina zostaje.
+
+Okno potwierdzenia akcji Filament 5 renderuje jako osobny fragment Livewire (`action-modals`), a nie w głównym HTML strony. Dlatego test sprawdza przycisk „Anuluj” przez `assertMountedActionModalSee()`, a nie `assertSeeText()`.
+
+`RecordFormToolbarTest` obejmuje pasek lig i wszystkie warianty zapisu z przekierowaniami:
+
+| Akcja | Dodawanie | Edycja |
+| --- | --- | --- |
+| Zastosuj | edycja nowej ligi | bez przekierowania |
+| Zapisz i zamknij | lista | lista |
+| Zapisz i dodaj następny | bez przekierowania, wyczyszczony formularz | formularz dodawania |
+
+## Formularze sezonów
+
+`CreateSeason` i `EditSeason` używają traitów paska i podają artykuły `dodawanie-sezonu` oraz `edycja-sezonu`. Usunięto z nich `getHeader()`, stałe przekierowanie na listę po dodaniu i akcję „Usuń”.
+
+Zmiany w `FilamentSeasonTest`:
+
+- test dodawania z powrotem na listę wywołuje akcję „Zapisz i zamknij” (`callAction('create')`);
+- usunięto test usuwania z edycji. Usuwanie z listy, autoryzację, anulowanie i ponowną próbę sprawdzają testy `DeleteBulkAction`.
+
+`RecordFormToolbarTest` sprawdza pasek sezonów, w tym brak akcji `delete` w edycji. Pełnych wariantów zapisu nie powielono, bo sprawdzają je testy lig i użytkowników tych samych traitów.
+
+## Ostrzeżenie o niezapisanych zmianach
+
+`AdminPanelProvider` włącza natywne `->unsavedChangesAlerts()`. Filament zapamiętuje hash danych formularza (`savedDataHash`) przy otwarciu strony i po każdym zapisie. Przy próbie opuszczenia strony ze zmienionymi danymi przeglądarka pyta o potwierdzenie. Dotyczy to „Zamknij”, linków, menu i zamknięcia karty. Po „Zastosuj” i innych wariantach zapisu pytanie się nie pojawia.
+
+Panel nie działa w trybie SPA, więc Filament korzysta ze zdarzenia `beforeunload`. Wygląd i treść okna ustala przeglądarka, a strona nie może ich zmienić. Dlatego okno różni się od powiadomień Filamenta. Sebastian zaakceptował to natywne zachowanie. Tryb SPA i własne okno pozostają poza zakresem #74.
+
+`test_edit_form_tracks_unsaved_changes` w `FilamentEditUserTest` sprawdza konfigurację panelu i ustawienie `savedDataHash` na stronie edycji. Samo okno przeglądarki sprawdzono ręcznie.
+
 ## Weryfikacja
 
 | Sprawdzenie | Wynik | Źródło |
@@ -139,3 +204,10 @@ Brak klasy `fi-sc-actions` potwierdza brak dolnych przycisków. Tymczasowy test 
 | `FilamentCreateUserTest`, `FilamentEditUserTest`, `FilamentUserTest`, `ContextHelpActionTest` (krok 6) | 68 testów zaliczonych (po zmianie na przycisk „Opcje zapisu”) | asystent |
 | `vendor/bin/phpstan analyse` (krok 6) | 0 błędów | asystent |
 | Sprawdzenie w przeglądarce: formularze dodawania i edycji użytkownika | wygląd i działanie poprawne | użytkownik |
+| `ContextHelpActionTest` z testem artykułu brakującego tylko w bieżącym języku | 9 testów zaliczonych | użytkownik |
+| `vendor/bin/pint --dirty --format agent` po teście częściowego tłumaczenia | bez uwag | użytkownik |
+| `test_edit_form_tracks_unsaved_changes` i Pint | 1 test zaliczony, Pint bez uwag | użytkownik |
+| Przeglądarka: opuszczenie zmienionego formularza | okno potwierdzenia przeglądarki pojawia się | użytkownik |
+| `FilamentDisciplineTest` i `RecordFormToolbarTest` po migracji dyscyplin | 36 testów zaliczonych, Pint bez uwag | użytkownik |
+| `FilamentLeagueTest` i `RecordFormToolbarTest` po migracji lig | 36 testów zaliczonych, Pint bez uwag | użytkownik |
+| `FilamentSeasonTest` i `RecordFormToolbarTest` po migracji sezonów | 32 testy zaliczone, Pint bez uwag | użytkownik |

@@ -178,7 +178,7 @@ class FilamentLeagueTest extends TestCase
             ])
             ->call('save')
             ->assertHasNoFormErrors()
-            ->assertRedirect(LeagueResource::getUrl('index'));
+            ->assertNoRedirect();
 
         $this->assertDatabaseHas('leagues', [
             'id' => $league->id,
@@ -370,11 +370,13 @@ class FilamentLeagueTest extends TestCase
     {
         $this->actingAs($this->createPanelAdministrator());
         $league = League::factory()->create();
+        $delete = TestAction::make('delete')->table()->bulk();
 
-        $page = Livewire::test(EditLeague::class, ['record' => $league->getRouteKey()])
-            ->mountAction('delete')
-            ->assertActionMounted('delete')
-            ->assertSeeText('Anuluj');
+        $page = Livewire::test(ListLeagues::class)
+            ->selectTableRecords([$league->id])
+            ->mountAction($delete)
+            ->assertActionMounted($delete)
+            ->assertMountedActionModalSee('Anuluj');
 
         $this->assertModelExists($league);
         $page->call('unmountAction')->assertActionNotMounted();
@@ -387,11 +389,11 @@ class FilamentLeagueTest extends TestCase
         $league = League::factory()->create();
         $discipline = $league->discipline;
 
-        Livewire::test(EditLeague::class, ['record' => $league->getRouteKey()])
-            ->mountAction('delete')
+        Livewire::test(ListLeagues::class)
+            ->selectTableRecords([$league->id])
+            ->mountAction(TestAction::make('delete')->table()->bulk())
             ->callMountedAction()
-            ->assertHasNoErrors()
-            ->assertRedirect(LeagueResource::getUrl('index'));
+            ->assertHasNoErrors();
 
         $this->assertModelMissing($league);
         $this->assertModelExists($discipline);

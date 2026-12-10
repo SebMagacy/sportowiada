@@ -3,11 +3,13 @@
 namespace App\Filament\Resources\Disciplines\Pages;
 
 use App\Filament\Resources\Disciplines\DisciplineResource;
+use App\Filament\Resources\Pages\Concerns\HasCreateRecordToolbar;
 use Filament\Resources\Pages\CreateRecord;
-use Illuminate\Contracts\View\View as BladeView;
 
 class CreateDiscipline extends CreateRecord
 {
+    use HasCreateRecordToolbar;
+
     protected static string $resource = DisciplineResource::class;
 
     public function getTitle(): string
@@ -15,13 +17,8 @@ class CreateDiscipline extends CreateRecord
         return __('disciplines.create_title');
     }
 
-    protected function getRedirectUrl(): string
+    protected function getHelpArticle(): ?string
     {
-        return $this->getResource()::getUrl('index');
-    }
-
-    public function getHeader(): BladeView
-    {
-        return view('filament.catalog-header');
+        return 'dodawanie-dyscypliny';
     }
 }

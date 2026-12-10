@@ -166,7 +166,7 @@ class FilamentDisciplineTest extends TestCase
 
         Livewire::test(CreateDiscipline::class)
             ->fillForm(['name' => 'Piłka nożna', 'alias' => 'pilka-nozna'])
-            ->call('create')->assertHasNoFormErrors()
+            ->callAction('create')->assertHasNoFormErrors()
             ->assertRedirect(DisciplineResource::getUrl('index'));
 
         $this->assertDatabaseHas('disciplines', ['name' => 'Piłka nożna', 'alias' => 'pilka-nozna', 'description' => null]);
@@ -315,8 +315,10 @@ class FilamentDisciplineTest extends TestCase
         $media = $discipline->addMedia(UploadedFile::fake()->image('old.png'))->toMediaCollection('icon', 'public');
         $path = $media->getPathRelativeToRoot();
 
-        Livewire::test(EditDiscipline::class, ['record' => $discipline->getRouteKey()])
-            ->callAction('delete')->assertHasNoErrors();
+        Livewire::test(ListDisciplines::class)
+            ->selectTableRecords([$discipline->id])
+            ->callAction(TestAction::make('delete')->table()->bulk())
+            ->assertHasNoErrors();
 
         $this->assertModelMissing($discipline);
         $this->assertDatabaseCount('media', 0);
@@ -421,37 +423,6 @@ class FilamentDisciplineTest extends TestCase
         $this->assertModelMissing($record);
     }
 
-    public function test_delete_preserves_discipline_with_league_and_media(): void
-    {
-        $disk = Storage::fake('public');
-        $this->signInAdmin();
-        app()->setLocale('pl');
-
-        $discipline = Discipline::factory()->create();
-        $league = League::factory()->for($discipline)->create();
-        $media = $discipline
-            ->addMedia(UploadedFile::fake()->image('icon.png'))
-            ->toMediaCollection('icon', 'public');
-        $path = $media->getPathRelativeToRoot();
-
-        Livewire::test(EditDiscipline::class, [
-            'record' => $discipline->getRouteKey(),
-        ])
-            ->callAction('delete')
-            ->assertHasNoErrors()
-            ->assertNotified(
-                Notification::make()
-                    ->title('Nie można usunąć dyscypliny')
-                    ->body('Dyscyplina jest używana przez ligi.')
-                    ->danger(),
-            );
-
-        $this->assertModelExists($discipline);
-        $this->assertModelExists($league);
-        $this->assertModelExists($media);
-        $disk->assertExists($path);
-    }
-
     /** @return array<string, array{string, string, string}> */
     public static function deletionMessages(): array
     {
@@ -490,42 +461,6 @@ class FilamentDisciplineTest extends TestCase
         $this->assertModelExists($linkedMedia);
         $disk->assertExists($unlinkedMedia->getPathRelativeToRoot());
         $disk->assertExists($linkedMedia->getPathRelativeToRoot());
-    }
-
-    public function test_single_delete_displays_english_refusal_without_success_notification(): void
-    {
-        $this->signInAdmin();
-        app()->setLocale('en');
-        $discipline = Discipline::factory()->create();
-        $league = League::factory()->for($discipline)->create();
-
-        Livewire::test(EditDiscipline::class, ['record' => $discipline->getRouteKey()])
-            ->callAction('delete')
-            ->assertHasNoErrors()
-            ->assertNotified(Notification::make()->title('Cannot delete discipline')->body('The discipline is used by leagues.')->danger())
-            ->assertNotNotified(__('filament-actions::delete.single.notifications.deleted.title'));
-
-        $this->assertModelExists($discipline);
-        $this->assertModelExists($league);
-    }
-
-    public function test_user_with_edit_permission_cannot_invoke_single_deletion_without_delete_permission(): void
-    {
-        $user = User::factory()->create();
-        $user->assignRole(Role::findOrCreate('panel_user', 'web'));
-        foreach (['ViewAny', 'Update'] as $permission) {
-            $user->givePermissionTo(Permission::findOrCreate($permission.':Discipline', 'web'));
-        }
-        $this->actingAs($user);
-        $discipline = Discipline::factory()->create();
-
-        Livewire::test(EditDiscipline::class, ['record' => $discipline->getRouteKey()])
-            ->assertOk()
-            ->assertActionHidden('delete')
-            ->mountAction('delete')
-            ->assertActionNotMounted();
-
-        $this->assertModelExists($discipline);
     }
 
     public function test_bulk_delete_requires_individual_delete_permission_before_removing_any_record(): void
@@ -567,20 +502,11 @@ class FilamentDisciplineTest extends TestCase
         $disk->assertMissing($path);
     }
 
-    /** @return array<string, array{bool}> */
-    public static function deletionPaths(): array
-    {
-        return ['single' => [false], 'bulk' => [true]];
-    }
-
-    #[DataProvider('deletionPaths')]
-    public function test_unrelated_database_failure_is_not_replaced_with_league_refusal(bool $bulk): void
+    public function test_unrelated_database_failure_is_not_replaced_with_league_refusal(): void
     {
         $this->signInAdmin();
         $discipline = Discipline::factory()->create();
-        $page = $bulk
-            ? Livewire::test(ListDisciplines::class)->selectTableRecords([$discipline->id])
-            : Livewire::test(EditDiscipline::class, ['record' => $discipline->getRouteKey()]);
+        $page = Livewire::test(ListDisciplines::class)->selectTableRecords([$discipline->id]);
         $failure = new QueryException('sqlite', 'delete from disciplines', [], new PDOException('Unrelated database failure'));
         DB::connection()->beforeExecuting(function (string $query) use ($failure): void {
             if (str_starts_with($query, 'delete from "disciplines"')) {
@@ -589,7 +515,7 @@ class FilamentDisciplineTest extends TestCase
         });
 
         try {
-            $page->callAction($bulk ? TestAction::make('delete')->table()->bulk() : 'delete');
+            $page->callAction(TestAction::make('delete')->table()->bulk());
             $this->fail('The database failure must propagate.');
         } catch (QueryException $exception) {
             $this->assertSame($failure, $exception);
