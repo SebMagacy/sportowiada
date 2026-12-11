@@ -1,13 +1,13 @@
 # Panele Filament
 
-Zweryfikowano: 2026-12-10 @ bdbbbcf + krok D4 #74
+Zweryfikowano: 2026-12-11 @ 8036503 + #76
 
 ## Panel administracyjny
 
 - `AdminPanelProvider`: id `panel`, ścieżka `/admin`, marka „Rogacki”, globalne wyszukiwanie wyłączone. Logowanie, rejestracja i reset hasła tylko jako własne strony Filamenta w `app/Filament/Pages`, bez tras Blade. (`app/Providers/Filament/AdminPanelProvider.php`, rozdz. 48–49)
 - Publiczna część poza Filamentem: tylko `/` (Blade + Vue) i `POST /logout`. (`routes/web.php`)
 - Wspólny pasek list i akcje zbiorcze: `App\Filament\Actions\CatalogBulkActionGroup`, używany we wszystkich zasobach. (rozdz. 43, 45, #29)
-- Pasek formularzy wszystkich zasobów (role: trait w klasach Shield): traity w `app/Filament/Resources/Pages/Concerns/`, bez „Usuń” (tylko z list). Po dodaniu edycja przy `canEdit`, inaczej lista, nigdy `view`. (rozdz. 58, #74)
+- Pasek formularzy wszystkich zasobów (role: trait w klasach Shield): traity w `app/Filament/Resources/Pages/Concerns/`, bez „Usuń” (tylko z list). Po dodaniu edycja przy `canEdit`, inaczej lista. Role bez strony `view`. (rozdz. 58, #74, #76)
 - Lista użytkowników: sortowanie po Imię i nazwisko (`last_name`, `first_name`; `full_name` to akcesor), E-mail i ID, domyślnie `defaultSort('id')` bez aktywnego nagłówka. Tekst sortuje `LocalizedCollationSort` (collation MySQL według języka panelu). (`UserResource.php`, `app/Filament/Tables/`, rozdz. 57, #71)
 
 ## Motyw

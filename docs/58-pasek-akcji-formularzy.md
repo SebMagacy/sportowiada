@@ -192,11 +192,19 @@ Zmiany w `FilamentRoleTest`:
 
 - testy korzystają ze stron aplikacji, a nie z klas Shielda. Wcześniej sprawdzały strony, których panel nie używa;
 - „Zastosuj” przy dodawaniu zapisuje rolę z uprawnieniem (hook `afterCreate`) i otwiera edycję, a nie podgląd;
-- „Zapisz i zamknij” prowadzi na listę, choć zasób ma stronę `view`;
+- „Zapisz i zamknij” prowadzi na listę;
 - „Zastosuj” w edycji zapisuje nazwę i uprawnienia (hook `afterSave`) i nie przekierowuje;
 - usuwanie roli działa z listy.
 
 `RecordFormToolbarTest` sprawdza pasek obu stron ról w osobnym teście, bo model `Role` ze Spatie nie ma fabryki potrzebnej w `editPages()`.
+
+### Usunięcie podglądu ról (#76)
+
+Strona podglądu `ViewRole` z Shielda (`/admin/shield/roles/{id}`) pokazywała formularz edycji z zablokowanymi polami. Nie prowadził do niej żaden przycisk ani przekierowanie. `RoleResource::getPages()` wymienia teraz jawnie tylko strony `index`, `create` i `edit`, bez stron dziedziczonych z Shielda, więc adres podglądu zwraca 404. Jawne przekierowanie po dodaniu w `HasCreateRecordToolbar` zostaje jako standard, niezależny od obecności strony `view`.
+
+`FilamentRoleTest` sprawdza, że lista, dodawanie i edycja ról się otwierają, a podgląd nie istnieje (`hasPage('view')` zwraca `false`, adres zwraca 404).
+
+Weryfikacja (użytkownik): `FilamentRoleTest` i `RecordFormToolbarTest`: 26 testów zaliczonych; Pint i PHPStan bez uwag.
 
 ## Ostrzeżenie o niezapisanych zmianach
 

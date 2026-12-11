@@ -114,15 +114,25 @@ class FilamentRoleTest extends TestCase
         $this->get(RoleResource::getUrl('create'))->assertForbidden();
     }
 
-    public function test_administrator_can_open_all_inherited_role_pages(): void
+    public function test_administrator_can_open_role_pages(): void
     {
         $this->actingAs($this->createPanelAdministrator());
         Filament::setCurrentPanel('panel');
         $role = Role::findOrCreate('editor', 'web');
 
-        foreach (['index', 'create', 'view', 'edit'] as $page) {
+        foreach (['index', 'create', 'edit'] as $page) {
             $this->get(RoleResource::getUrl($page, ['record' => $role]))->assertOk();
         }
+    }
+
+    public function test_role_view_page_is_not_available(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        Filament::setCurrentPanel('panel');
+        $role = Role::findOrCreate('editor', 'web');
+
+        $this->assertFalse(RoleResource::hasPage('view'));
+        $this->get(url('admin/shield/roles/'.$role->getKey()))->assertNotFound();
     }
 
     public function test_panel_registers_only_application_role_resource(): void
@@ -159,7 +169,6 @@ class FilamentRoleTest extends TestCase
     {
         $this->actingAs($this->createPanelAdministrator());
         Filament::setCurrentPanel('panel');
-        $this->assertTrue(RoleResource::hasPage('view'));
 
         Livewire::test(CreateRole::class)
             ->fillForm(['name' => 'match_editor', 'guard_name' => 'web'])
