@@ -6,10 +6,6 @@ return [
 
     'create_title' => 'Benutzer hinzufügen',
     'edit_title' => 'Benutzer bearbeiten',
-    'apply' => 'Speichern',
-    'save_options' => 'Speicheroptionen',
-    'save_and_close' => 'Speichern und schließen',
-    'save_and_create_another' => 'Speichern und weiteren Benutzer hinzufügen',
     'delete_selected_title' => 'Ausgewählte Benutzer löschen',
 
     'first_name' => 'Vorname',

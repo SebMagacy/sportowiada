@@ -2,11 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Roles\Pages\CreateRole;
+use App\Filament\Resources\Roles\Pages\EditRole;
 use App\Filament\Resources\Roles\Pages\ListRoles;
 use App\Filament\Resources\Roles\RoleResource;
+use App\Filament\Resources\Seasons\SeasonResource;
 use App\Models\User;
-use BezhanSalleh\FilamentShield\Resources\Roles\Pages\CreateRole;
-use BezhanSalleh\FilamentShield\Resources\Roles\Pages\EditRole;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Collection;
@@ -135,28 +136,71 @@ class FilamentRoleTest extends TestCase
         );
     }
 
-    public function test_administrator_can_create_edit_and_delete_role(): void
+    public function test_apply_creates_role_with_permissions_and_opens_edit_page(): void
     {
         $this->actingAs($this->createPanelAdministrator());
         Filament::setCurrentPanel('panel');
 
+        $page = Livewire::test(CreateRole::class)
+            ->fillForm([
+                'name' => 'match_editor',
+                'guard_name' => 'web',
+                SeasonResource::class => ['ViewAny:Season'],
+            ])
+            ->callAction('apply')
+            ->assertHasNoFormErrors();
+
+        $role = Role::findByName('match_editor', 'web');
+        $page->assertRedirect(RoleResource::getUrl('edit', ['record' => $role]));
+        $this->assertSame(['ViewAny:Season'], $role->permissions->pluck('name')->all());
+    }
+
+    public function test_save_and_close_creates_role_and_returns_to_list_despite_view_page(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        Filament::setCurrentPanel('panel');
+        $this->assertTrue(RoleResource::hasPage('view'));
+
         Livewire::test(CreateRole::class)
             ->fillForm(['name' => 'match_editor', 'guard_name' => 'web'])
-            ->call('create')
-            ->assertHasNoFormErrors();
+            ->callAction('create')
+            ->assertHasNoFormErrors()
+            ->assertRedirect(RoleResource::getUrl('index'));
 
         $this->assertDatabaseHas('roles', ['name' => 'match_editor', 'guard_name' => 'web']);
-        $role = Role::findByName('match_editor', 'web');
+    }
+
+    public function test_apply_saves_role_name_and_permissions_and_stays_on_edit_page(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        Filament::setCurrentPanel('panel');
+        $role = Role::findOrCreate('match_editor', 'web');
 
         Livewire::test(EditRole::class, ['record' => $role->getRouteKey()])
-            ->fillForm(['name' => 'result_editor'])
-            ->call('save')
-            ->assertHasNoFormErrors();
+            ->fillForm([
+                'name' => 'result_editor',
+                SeasonResource::class => ['ViewAny:Season', 'Create:Season'],
+            ])
+            ->callAction('save')
+            ->assertHasNoFormErrors()
+            ->assertNoRedirect();
 
-        $this->assertDatabaseHas('roles', ['id' => $role->id, 'name' => 'result_editor']);
+        $role->refresh();
+        $this->assertSame('result_editor', $role->name);
+        $this->assertEqualsCanonicalizing(
+            ['ViewAny:Season', 'Create:Season'],
+            $role->permissions->pluck('name')->all(),
+        );
+    }
 
-        Livewire::test(EditRole::class, ['record' => $role->getRouteKey()])
-            ->callAction('delete')
+    public function test_administrator_can_delete_role_from_list(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        Filament::setCurrentPanel('panel');
+        $role = Role::findOrCreate('match_editor', 'web');
+
+        Livewire::test(ListRoles::class)
+            ->callAction(TestAction::make('delete')->table($role))
             ->assertHasNoErrors();
 
         $this->assertModelMissing($role);

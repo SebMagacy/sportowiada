@@ -173,7 +173,7 @@ class FilamentSeasonTest extends TestCase
 
         Livewire::test(CreateSeason::class)
             ->fillForm(['name' => $name])
-            ->call('create')
+            ->callAction('create')
             ->assertHasNoFormErrors()
             ->assertRedirect(SeasonResource::getUrl('index'));
 
@@ -271,18 +271,6 @@ class FilamentSeasonTest extends TestCase
 
         $this->assertDatabaseHas('seasons', ['id' => $edited->id, 'name' => '2027/2028']);
         $this->assertDatabaseCount('seasons', 2);
-    }
-
-    public function test_admin_can_delete_season(): void
-    {
-        $this->signInAdmin();
-        $season = Season::factory()->create();
-
-        Livewire::test(EditSeason::class, ['record' => $season->getRouteKey()])
-            ->callAction('delete')
-            ->assertHasNoErrors();
-
-        $this->assertModelMissing($season);
     }
 
     public function test_bulk_delete_removes_only_selected_seasons(): void

@@ -1,13 +1,14 @@
 # Panele Filament
 
-Zweryfikowano: 2026-12-08 @ 97b0183
+Zweryfikowano: 2026-12-10 @ bdbbbcf + krok D4 #74
 
 ## Panel administracyjny
 
-- `AdminPanelProvider`: id `panel`, ścieżka `/admin`, marka „Rogacki”, globalne wyszukiwanie wyłączone. Własne strony logowania, rejestracji i resetu hasła w `app/Filament/Pages`. Logowanie, rejestracja i reset hasła działają tylko w Filamencie, bez osobnych tras Blade. (`app/Providers/Filament/AdminPanelProvider.php`, rozdz. 48–49)
+- `AdminPanelProvider`: id `panel`, ścieżka `/admin`, marka „Rogacki”, globalne wyszukiwanie wyłączone. Logowanie, rejestracja i reset hasła tylko jako własne strony Filamenta w `app/Filament/Pages`, bez tras Blade. (`app/Providers/Filament/AdminPanelProvider.php`, rozdz. 48–49)
 - Publiczna część poza Filamentem: tylko `/` (Blade + Vue) i `POST /logout`. (`routes/web.php`)
 - Wspólny pasek list i akcje zbiorcze: `App\Filament\Actions\CatalogBulkActionGroup`, używany we wszystkich zasobach. (rozdz. 43, 45, #29)
-- Lista użytkowników: sortowalne kolumny Imię i nazwisko (`last_name`, potem `first_name`, bo `full_name` to akcesor), E-mail i ID. Role bez sortowania, domyślnie `defaultSort('id')`, przy którym żaden nagłówek nie jest oznaczony jako aktywny. Imię i nazwisko oraz E-mail sortuje `LocalizedCollationSort`: na MySQL collation według języka panelu. (`UserResource.php`, `app/Filament/Tables/`, rozdz. 57, #69, #71)
+- Pasek formularzy wszystkich zasobów (role: trait w klasach Shield): traity w `app/Filament/Resources/Pages/Concerns/`, bez „Usuń” (tylko z list). Po dodaniu edycja przy `canEdit`, inaczej lista, nigdy `view`. (rozdz. 58, #74)
+- Lista użytkowników: sortowanie po Imię i nazwisko (`last_name`, `first_name`; `full_name` to akcesor), E-mail i ID, domyślnie `defaultSort('id')` bez aktywnego nagłówka. Tekst sortuje `LocalizedCollationSort` (collation MySQL według języka panelu). (`UserResource.php`, `app/Filament/Tables/`, rozdz. 57, #71)
 
 ## Motyw
 
@@ -22,7 +23,7 @@ Zweryfikowano: 2026-12-08 @ 97b0183
 ## Panel Pomoc
 
 - `PomocPanelProvider`: id `pomoc`, ścieżka `/pomoc`, `KnowledgeBasePlugin` (Guava). Panel admin łączy się z nim przez `KnowledgeBaseCompanionPlugin`. (rozdz. 55)
-- Artykuły: `docs/pomoc/{pl,en,de}/<id>.md`, tytuł w polu `title`. Pomoc kontekstowa przez `ContextHelpAction::make('<id>')` (akcja `help`), używana w `CreateUser` i `ListUsers`. (`app/Filament/Actions/ContextHelpAction.php`, rozdz. 55–56, #61, #66)
+- Artykuły: `docs/pomoc/{pl,en,de}/<id>.md`, tytuł w `title`. Pomoc przez `ContextHelpAction::make(?string)` (akcja `help`) na listach i w formularzach z paskiem. Brak artykułu w bieżącym języku lub `null` → ukryta akcja. (rozdz. 55–56, 58, #74)
 - `catalog-toolbar` przenosi każdą `HelpAction` do kontenera `.catalog-toolbar-end` przy prawej krawędzi paska, za „Działaniami”. Przycisk nie ma własnej klasy CSS. (`resources/views/components/catalog-toolbar.blade.php`, rozdz. 56)
-- `ContextHelpAction` ustawia na oknie `autofocus` i `tabindex="-1"`. Bez tego Filament ustawia fokus na „Zamknij” w stopce i przewija artykuł do końca. Klasa okna `catalog-help-modal` daje przyciskom pierścień fokusu `primary-600`. (`app/Filament/Actions/ContextHelpAction.php`, `resources/css/filament.css`, rozdz. 56)
-- Artykuł musi istnieć we wszystkich trzech językach. Brak wersji językowej powoduje wyjątek przy budowaniu akcji. (rozdz. 55)
+- `ContextHelpAction` ustawia na oknie `autofocus` i `tabindex="-1"`; bez tego fokus trafia na „Zamknij” w stopce i artykuł przewija się do końca. Klasa `catalog-help-modal` daje przyciskom fokus `primary-600`. (`resources/css/filament.css`, rozdz. 56)
+- Artykuł musi istnieć w trzech językach; brak wersji ukrywa przycisk w tym języku. Zgodność plików PL/EN/DE sprawdza `ContextHelpActionTest`. (rozdz. 58, #74)

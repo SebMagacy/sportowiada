@@ -2,17 +2,13 @@
 
 namespace App\Filament\Resources\Users\Pages;
 
-use App\Filament\Actions\ContextHelpAction;
+use App\Filament\Resources\Pages\Concerns\HasCreateRecordToolbar;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
-use Filament\Actions\Action;
-use Filament\Actions\ActionGroup;
 use Filament\Auth\Notifications\ResetPassword as ResetPasswordNotification;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
-use Filament\Support\Icons\Heroicon;
-use Illuminate\Contracts\View\View as BladeView;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -22,66 +18,22 @@ use Throwable;
 
 class CreateUser extends CreateRecord
 {
+    use HasCreateRecordToolbar;
+
     protected static string $resource = UserResource::class;
 
     protected ?bool $hasDatabaseTransactions = true;
 
     protected bool $passwordLinkSent = false;
 
-    protected bool $redirectToEdit = false;
-
     public function getTitle(): string
     {
         return __('users.create_title');
     }
 
-    public function getHeader(): BladeView
+    protected function getHelpArticle(): ?string
     {
-        return view('filament.catalog-header');
-    }
-
-    protected function getHeaderActions(): array
-    {
-        return [
-            Action::make('apply')
-                ->label(__('users.apply'))
-                ->icon(Heroicon::OutlinedBookmarkSquare)
-                ->authorize(fn (): bool => UserResource::canEdit(new User))
-                ->action(function (): void {
-                    $this->redirectToEdit = true;
-
-                    try {
-                        $this->create();
-                    } finally {
-                        $this->redirectToEdit = false;
-                    }
-                }),
-            ActionGroup::make([
-                $this->getCreateFormAction()
-                    ->label(__('users.save_and_close'))
-                    ->icon(Heroicon::OutlinedCheckCircle)
-                    ->submit(null)
-                    ->action('create'),
-                ...($this->canCreateAnother() ? [
-                    $this->getCreateAnotherFormAction()
-                        ->label(__('users.save_and_create_another'))
-                        ->icon(Heroicon::OutlinedPlusCircle),
-                ] : []),
-            ])
-                ->label(__('users.save_options'))
-                ->button()
-                ->dropdownPlacement('bottom-start')
-                ->color('gray'),
-            $this->getCancelFormAction()
-                ->icon(Heroicon::OutlinedXMark)
-                ->color('danger'),
-            ContextHelpAction::make('dodawanie-uzytkownika'),
-        ];
-    }
-
-    protected function getFormActions(): array
-    {
-        return [];
+        return 'dodawanie-uzytkownika';
     }
 
     /**
@@ -137,21 +89,6 @@ class CreateUser extends CreateRecord
         return $this->passwordLinkSent
             ? $notification->success()
             : $notification->warning();
-    }
-
-    protected function getRedirectUrl(): string
-    {
-        $record = $this->getRecord();
-
-        if (
-            $this->redirectToEdit
-            && $record !== null
-            && UserResource::canEdit($record)
-        ) {
-            return UserResource::getUrl('edit', ['record' => $record]);
-        }
-
-        return UserResource::getUrl('index');
     }
 
     protected function sendPasswordSetupLink(User $user): bool
