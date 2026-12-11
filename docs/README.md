@@ -71,3 +71,4 @@ Aktualny stan projektu w skrócie: [baza wiedzy `.ai/knowledge/`](../.ai/knowled
 - [56. Pomoc na liście użytkowników — issue #66](56-pomoc-listy-uzytkownikow.md)
 - [57. Sortowanie listy użytkowników — issue #69](57-sortowanie-listy-uzytkownikow.md)
 - [58. Wspólny pasek akcji formularzy i pomoc kontekstowa — issue #74](58-pasek-akcji-formularzy.md)
+- [59. Niemieckie tłumaczenia panelu — issue #78](59-tlumaczenia-de.md)
