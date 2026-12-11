@@ -17,6 +17,7 @@ Formularze dodawania i edycji wszystkich zasobów panelu mają jeden pasek akcji
 9. Migracja formularzy dyscyplin.
 10. Migracja formularzy lig.
 11. Migracja formularzy sezonów.
+12. Migracja formularzy ról i jawne przekierowanie po dodaniu.
 
 ## Pomoc kontekstowa bez artykułu
 
@@ -97,7 +98,7 @@ Strona dodaje jeden trait i podaje identyfikator artykułu w `getHelpArticle()`.
 Filament zapewnia samodzielnie:
 
 - zapis, walidację, transakcję i powiadomienia (`create()`, `save()`, `createAnother()`);
-- przekierowanie po „Zastosuj”: po dodaniu do edycji albo, bez uprawnienia do edycji, na listę; po edycji brak przekierowania;
+- brak przekierowania po „Zastosuj” w edycji;
 - działanie klawisza Enter jak „Zastosuj”, ponieważ `wire:submit` formularza wywołuje te same metody;
 - skróty `mod+s` (Zastosuj) i `mod+shift+s` (Zapisz i dodaj następny).
 
@@ -105,7 +106,10 @@ Własny kod obejmuje tylko:
 
 - układ paska;
 - „Zamknij”, które zawsze prowadzi na listę, zamiast natywnego `history.back()`;
-- „Zapisz i zamknij” oraz „Zapisz i dodaj następny” w edycji.
+- „Zapisz i zamknij” oraz „Zapisz i dodaj następny” w edycji;
+- przekierowanie po dodaniu rekordu (`HasCreateRecordToolbar::getRedirectUrl()`).
+
+Przekierowanie po dodaniu jest zapisane jawnie: najpierw `$redirectAfterSavePage` (np. lista po „Zapisz i zamknij”), potem edycja, gdy `canEdit($record)`, a w pozostałych przypadkach lista. Wcześniej trait korzystał z natywnego `CreateRecord::getRedirectUrl()`. Natywna metoda wybiera jednak stronę `view`, jeśli zasób ją ma, przed edycją. Role dziedziczą po Shieldzie stronę `ViewRole`, więc „Zastosuj” i Enter otwierałyby podgląd zamiast edycji.
 
 Metoda `saveAndRedirectTo($page, $save)` ustawia `$redirectAfterSavePage` (`index` albo `create`) na czas zapisu i zeruje ją w `finally`, więc błąd walidacji nie zmienia zachowania kolejnego „Zastosuj”. Adres powstaje przez `static::getResource()::getUrl()`, bo `getResourceUrl()` na stronie edycji dokleja parametr `record`. `getRedirectUrl()` jest w traitach szczegółowych, ponieważ przy dodawaniu zwraca `string`, a przy edycji `?string`.
 
@@ -179,6 +183,20 @@ Zmiany w `FilamentSeasonTest`:
 
 `RecordFormToolbarTest` sprawdza pasek sezonów, w tym brak akcji `delete` w edycji. Pełnych wariantów zapisu nie powielono, bo sprawdzają je testy lig i użytkowników tych samych traitów.
 
+## Formularze ról
+
+`CreateRole` i `EditRole` nadal dziedziczą po klasach Filament Shield. Dodają trait paska i artykuły `dodawanie-roli` oraz `edycja-roli`. Hooki Shielda zapisujące uprawnienia (`mutateFormDataBeforeCreate/Save`, `afterCreate`, `afterSave`) działają bez zmian. Shieldowa akcja „Usuń” z `getActions()` zniknęła, ponieważ trait nadpisuje `getHeaderActions()`. Role usuwa się z listy akcją przy wierszu albo akcją zbiorczą, obie pochodzą z tabeli Shielda.
+
+Zmiany w `FilamentRoleTest`:
+
+- testy korzystają ze stron aplikacji, a nie z klas Shielda. Wcześniej sprawdzały strony, których panel nie używa;
+- „Zastosuj” przy dodawaniu zapisuje rolę z uprawnieniem (hook `afterCreate`) i otwiera edycję, a nie podgląd;
+- „Zapisz i zamknij” prowadzi na listę, choć zasób ma stronę `view`;
+- „Zastosuj” w edycji zapisuje nazwę i uprawnienia (hook `afterSave`) i nie przekierowuje;
+- usuwanie roli działa z listy.
+
+`RecordFormToolbarTest` sprawdza pasek obu stron ról w osobnym teście, bo model `Role` ze Spatie nie ma fabryki potrzebnej w `editPages()`.
+
 ## Ostrzeżenie o niezapisanych zmianach
 
 `AdminPanelProvider` włącza natywne `->unsavedChangesAlerts()`. Filament zapamiętuje hash danych formularza (`savedDataHash`) przy otwarciu strony i po każdym zapisie. Przy próbie opuszczenia strony ze zmienionymi danymi przeglądarka pyta o potwierdzenie. Dotyczy to „Zamknij”, linków, menu i zamknięcia karty. Po „Zastosuj” i innych wariantach zapisu pytanie się nie pojawia.
@@ -211,3 +229,4 @@ Panel nie działa w trybie SPA, więc Filament korzysta ze zdarzenia `beforeunlo
 | `FilamentDisciplineTest` i `RecordFormToolbarTest` po migracji dyscyplin | 36 testów zaliczonych, Pint bez uwag | użytkownik |
 | `FilamentLeagueTest` i `RecordFormToolbarTest` po migracji lig | 36 testów zaliczonych, Pint bez uwag | użytkownik |
 | `FilamentSeasonTest` i `RecordFormToolbarTest` po migracji sezonów | 32 testy zaliczone, Pint bez uwag | użytkownik |
+| `FilamentRoleTest`, `RecordFormToolbarTest`, `FilamentCreateUserTest` po migracji ról i zmianie przekierowania | 50 testów zaliczonych, Pint posortował importy | użytkownik |

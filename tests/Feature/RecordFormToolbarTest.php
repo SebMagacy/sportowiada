@@ -8,6 +8,9 @@ use App\Filament\Resources\Disciplines\Pages\EditDiscipline;
 use App\Filament\Resources\Leagues\LeagueResource;
 use App\Filament\Resources\Leagues\Pages\CreateLeague;
 use App\Filament\Resources\Leagues\Pages\EditLeague;
+use App\Filament\Resources\Roles\Pages\CreateRole;
+use App\Filament\Resources\Roles\Pages\EditRole;
+use App\Filament\Resources\Roles\RoleResource;
 use App\Filament\Resources\Seasons\Pages\CreateSeason;
 use App\Filament\Resources\Seasons\Pages\EditSeason;
 use App\Filament\Resources\Seasons\SeasonResource;
@@ -22,6 +25,7 @@ use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class RecordFormToolbarTest extends TestCase
@@ -137,6 +141,19 @@ class RecordFormToolbarTest extends TestCase
             ->assertHasNoFormErrors()
             ->assertRedirect(LeagueResource::getUrl('create'));
         $this->assertSame('Liga Następna', $league->fresh()->name);
+    }
+
+    public function test_role_pages_show_standard_toolbar(): void
+    {
+        $role = Role::findOrCreate('match_editor', 'web');
+
+        $this->assertStandardToolbar(Livewire::test(CreateRole::class), RoleResource::class, 'apply', ['create', 'createAnother']);
+        $this->assertStandardToolbar(
+            Livewire::test(EditRole::class, ['record' => $role->getRouteKey()]),
+            RoleResource::class,
+            'save',
+            ['saveAndClose', 'saveAndCreateAnother'],
+        );
     }
 
     /**

@@ -2,16 +2,18 @@
 
 namespace App\Filament\Resources\Roles\Pages;
 
+use App\Filament\Resources\Pages\Concerns\HasCreateRecordToolbar;
 use App\Filament\Resources\Roles\RoleResource;
 use BezhanSalleh\FilamentShield\Resources\Roles\Pages\CreateRole as ShieldCreateRole;
-use Illuminate\Contracts\View\View as BladeView;
 
 class CreateRole extends ShieldCreateRole
 {
+    use HasCreateRecordToolbar;
+
     protected static string $resource = RoleResource::class;
 
-    public function getHeader(): BladeView
+    protected function getHelpArticle(): ?string
     {
-        return view('filament.catalog-header');
+        return 'dodawanie-roli';
     }
 }

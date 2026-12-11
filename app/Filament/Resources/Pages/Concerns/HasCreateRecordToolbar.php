@@ -6,7 +6,7 @@ use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
 
 /**
- * Toolbar actions of create pages. "Apply" relies on the native redirect: edit page, or list without edit permission.
+ * Toolbar actions of create pages. After saving, "Apply" opens the edit page, or the list without edit permission.
  */
 trait HasCreateRecordToolbar
 {
@@ -46,6 +46,12 @@ trait HasCreateRecordToolbar
             return static::getResource()::getUrl($this->redirectAfterSavePage);
         }
 
-        return parent::getRedirectUrl();
+        $record = $this->getRecord();
+
+        if (static::getResource()::canEdit($record)) {
+            return static::getResource()::getUrl('edit', ['record' => $record]);
+        }
+
+        return static::getResource()::getUrl('index');
     }
 }
