@@ -18,6 +18,7 @@ Formularze dodawania i edycji wszystkich zasobów panelu mają jeden pasek akcji
 10. Migracja formularzy lig.
 11. Migracja formularzy sezonów.
 12. Migracja formularzy ról i jawne przekierowanie po dodaniu.
+13. Pełna weryfikacja przed PR.
 
 ## Pomoc kontekstowa bez artykułu
 
@@ -230,3 +231,6 @@ Panel nie działa w trybie SPA, więc Filament korzysta ze zdarzenia `beforeunlo
 | `FilamentLeagueTest` i `RecordFormToolbarTest` po migracji lig | 36 testów zaliczonych, Pint bez uwag | użytkownik |
 | `FilamentSeasonTest` i `RecordFormToolbarTest` po migracji sezonów | 32 testy zaliczone, Pint bez uwag | użytkownik |
 | `FilamentRoleTest`, `RecordFormToolbarTest`, `FilamentCreateUserTest` po migracji ról i zmianie przekierowania | 50 testów zaliczonych, Pint posortował importy | użytkownik |
+| `vendor/bin/phpstan analyse` (pełna analiza, commit `59d89e4`) | bez błędów | użytkownik |
+| `php artisan test --compact` (pełny zestaw) | 308 zaliczonych, 2 pominięte (`DeleteDisciplinesConcurrencyTest` wymaga osobnej bazy MySQL, niezwiązane z #74) | użytkownik |
+| Przeglądarka: formularze dodawania i edycji dyscyplin, lig, sezonów i ról | wygląd i działanie poprawne | użytkownik |
