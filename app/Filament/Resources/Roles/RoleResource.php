@@ -14,7 +14,6 @@ class RoleResource extends ShieldRoleResource
     public static function getPages(): array
     {
         return [
-            ...parent::getPages(),
             'index' => ListRoles::route('/'),
             'edit' => EditRole::route('/{record}/edit'),
             'create' => CreateRole::route('/create'),
