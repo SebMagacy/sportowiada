@@ -187,7 +187,7 @@ return [
         'numeric' => ':Attribute muss gleich :size sein.',
         'string' => ':Attribute muss :size Zeichen lang sein.',
     ],
-    'starts_with' => ':Attribute muss mit einem der folgenden Anfänge aufweisen: :values',
+    'starts_with' => ':Attribute muss mit einem der folgenden Werte beginnen: :values.',
     'string' => ':Attribute muss ein String sein.',
     'timezone' => ':Attribute muss eine gültige Zeitzone sein.',
     'unique' => ':Attribute ist bereits vergeben.',

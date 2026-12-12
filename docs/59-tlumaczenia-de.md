@@ -9,6 +9,7 @@ Po wybraniu języka DE (rozdz. 54, #60) teksty aplikacji nie wracają do angiels
 1. Test zgodności plików tłumaczeń.
 2. Pliki DE z Laravel Lang i ujednolicenie `lang/en/validation.php` z PL.
 3. Tłumaczenia DE dyscyplin, lig i sezonów.
+4. Korekty po review: poprawki DE i etykiety nawigacji z tłumaczeń aplikacji.
 
 ## Stan wyjściowy
 
@@ -51,6 +52,24 @@ W `lang/en/validation.php` usunięto nieużywany przykład `custom.attribute-nam
 
 `lang/de/disciplines.php`, `leagues.php` i `seasons.php` przetłumaczono ręcznie na podstawie EN. Terminologia i forma „Sie” są takie jak w `lang/de/users.php` i `roles.php`: Disziplin, Liga (Ligen), Saison (Saisons), „… hinzufügen”, „Es wurden noch keine … angelegt.”.
 
+## Korekty po review
+
+Poprawiono dwa teksty DE:
+
+- `validation.starts_with`: „:Attribute muss mit einem der folgenden Werte beginnen: :values.”;
+- `leagues.empty.description`: „Austragungen” zamiast „Ausgaben” (edycje ligi w sezonach).
+
+Zakres #78 rozszerzono o dwie etykiety nawigacji, które pochodziły z tłumaczeń pakietów. Obie korzystają teraz z kluczy aplikacji w `lang/{pl,en,de}/panel.php`, bez zmian w `vendor` i bez kopiowania tłumaczeń pakietów.
+
+| Etykieta | Wcześniej | Mechanizm | PL / EN / DE |
+| --- | --- | --- | --- |
+| Pulpit | `filament-panels::pages/dashboard.title` | `getNavigationLabel()` i `getTitle()` w [Dashboard.php](../app/Filament/Pages/Dashboard.php), klucz `panel.dashboard` | Panel / Dashboard / Übersicht |
+| Grupa ról | `filament-shield::filament-shield.nav.group` („Filament Shield”) | `FilamentShieldPlugin::make()->navigationGroup(fn () => …)` w [AdminPanelProvider.php](../app/Providers/Filament/AdminPanelProvider.php), klucz `panel.navigation.permissions` | Uprawnienia / Permissions / Berechtigungen |
+
+Grupa ról jest ustawiona przez domknięcie, ponieważ panel rejestruje się przed ustawieniem języka użytkownika. Wtyczka oblicza wartość przy każdym żądaniu (`evaluate()` w `bezhansalleh/filament-plugin-essentials`). Zwykły tekst zostałby przetłumaczony zbyt wcześnie.
+
+`FilamentPanelLocaleTest::test_navigation_uses_application_labels` sprawdza obie etykiety w trzech językach i brak napisu „Filament Shield”.
+
 ## Weryfikacja
 
 | Sprawdzenie | Wynik | Źródło |
@@ -60,8 +79,11 @@ W `lang/en/validation.php` usunięto nieużywany przykład `custom.attribute-nam
 | `TranslationFilesTest` po dodaniu wszystkich plików | 2 testy zaliczone (133 asercje) | asystent |
 | Pint | bez uwag | asystent |
 | PHPStan | bez błędów | asystent |
-| `php artisan test --compact` (pełny zestaw, `XDEBUG_MODE=off`) | 311 zaliczonych, 2 pominięte (`DeleteDisciplinesConcurrencyTest` wymaga osobnej bazy MySQL) | asystent |
+| Korekty po review: `TranslationFilesTest` i `FilamentPanelLocaleTest` | 21 testów zaliczonych (206 asercji) | asystent |
+| Korekty po review: Pint, PHPStan (`Dashboard.php`, `AdminPanelProvider.php`) | bez uwag, 0 błędów | asystent |
+| `php artisan test --compact` (pełny zestaw, `XDEBUG_MODE=off`) po korektach | 313 zaliczonych, 2 pominięte | asystent |
+| `php artisan test --compact` (pełny zestaw, `XDEBUG_MODE=off`) | 311 zaliczonych, 2 pominięte (`DeleteDisciplinesConcurrencyTest` wymaga osobnej bazy MySQL), przed korektami po review | asystent |
 
 Przy włączonym Xdebugu (`xdebug.mode=develop` w `php.ini`) pełny zestaw w terminalu asystenta przerywał się awarią procesu PHP w `FilamentRoleTest::test_administrator_can_delete_role_from_list`. Ten sam test uruchomiony osobno przechodził, a z `XDEBUG_MODE=off` przechodzi cały zestaw.
 
-Do wykonania: sprawdzenie panelu w języku DE w przeglądarce.
+Do wykonania: sprawdzenie panelu w języku DE w przeglądarce oraz etykiet nawigacji w PL, EN i DE.
