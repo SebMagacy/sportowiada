@@ -8,6 +8,7 @@ return [
     'dashboard' => 'Panel',
     'navigation' => [
         'permissions' => 'Uprawnienia',
+        'content' => 'Treści',
     ],
     'locale' => [
         'heading' => 'Zmienić język panelu?',

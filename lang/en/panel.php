@@ -8,6 +8,7 @@ return [
     'dashboard' => 'Dashboard',
     'navigation' => [
         'permissions' => 'Permissions',
+        'content' => 'Content',
     ],
     'locale' => [
         'heading' => 'Change the panel language?',

@@ -8,6 +8,7 @@ return [
     'dashboard' => 'Übersicht',
     'navigation' => [
         'permissions' => 'Berechtigungen',
+        'content' => 'Inhalte',
     ],
     'locale' => [
         'heading' => 'Sprache des Administrationsbereichs ändern?',
