@@ -82,8 +82,9 @@ Grupa ról jest ustawiona przez domknięcie, ponieważ panel rejestruje się prz
 | Korekty po review: `TranslationFilesTest` i `FilamentPanelLocaleTest` | 21 testów zaliczonych (206 asercji) | asystent |
 | Korekty po review: Pint, PHPStan (`Dashboard.php`, `AdminPanelProvider.php`) | bez uwag, 0 błędów | asystent |
 | `php artisan test --compact` (pełny zestaw, `XDEBUG_MODE=off`) po korektach | 313 zaliczonych, 2 pominięte | asystent |
+| Panel w przeglądarce (DE oraz etykiety nawigacji w PL, EN i DE) | teksty poprawne | użytkownik |
 | `php artisan test --compact` (pełny zestaw, `XDEBUG_MODE=off`) | 311 zaliczonych, 2 pominięte (`DeleteDisciplinesConcurrencyTest` wymaga osobnej bazy MySQL), przed korektami po review | asystent |
 
 Przy włączonym Xdebugu (`xdebug.mode=develop` w `php.ini`) pełny zestaw w terminalu asystenta przerywał się awarią procesu PHP w `FilamentRoleTest::test_administrator_can_delete_role_from_list`. Ten sam test uruchomiony osobno przechodził, a z `XDEBUG_MODE=off` przechodzi cały zestaw.
 
-Do wykonania: sprawdzenie panelu w języku DE w przeglądarce oraz etykiet nawigacji w PL, EN i DE.
+Sebastian sprawdził panel w przeglądarce: niemieckie teksty dyscyplin, lig, sezonów, walidacji, logowania, rejestracji i resetu hasła oraz etykiety pulpitu i grupy ról w PL, EN i DE są poprawne.
