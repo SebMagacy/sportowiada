@@ -13,7 +13,7 @@ Rozdział utworzono 19.11.2026 na wyraźną prośbę użytkownika dla [#36 — p
 
 Cel: podczas pracy lokalnej zmiany CSS panelu mają być odświeżane przez `npm run dev`, bez ponawiania `php artisan filament:assets` po każdej edycji własnego arkusza. Zasoby do publikacji mają powstawać przez `npm run build`.
 
-**Status: motyw skonfigurowany, build wykonany poprawnie i zastąpiona rejestracja osobnego CSS usunięta; trwa weryfikacja.** Asystent potwierdził wpis w manifeście, wybrane własne selektory w wynikowym CSS i usunięcie rejestracji z providera. Sprawdzenie panelu pozostaje niewykonane.
+**Status: etap zakończony, zgłoszenie #36 zamknięte 2026-12-17.** Motyw działa przez Vite, odświeżanie przy `npm run dev` i panel bez serwera Vite potwierdzono, a stara rejestracja arkusza jest usunięta (kroki 1–13). Niewykonane kontrole wyglądu przeniesiono do [#80](https://github.com/SebMagacy/sportowiada/issues/80). Szczegóły w sekcji „Zamknięcie etapu”.
 
 To osobny etap po częściowej realizacji #34, opisanej w [rozdziale 45](45-pasek-narzedzi-list-filament.md). Nie zamyka #34 ani nie obejmuje napraw #37 (zapis logu) i #38 (odmowa usuwania dyscypliny powiązanej z ligami). Bieżący widok roboczy: **1024 × 800 px**.
 
@@ -145,13 +145,24 @@ Użytkownik zwrócił uwagę, że tytuł edycji powinien znajdować się w pasku
 
 Użytkownik przełączył panel na tryb ciemny i potwierdził czytelność tytułu, tabeli i przycisków oraz poprawne kolory teł i przycisków na liście Dyscyplin. Nie przekazano zrzutu. Wynik dotyczy sprawdzanej listy, nie wszystkich formularzy ani podglądu grafiki.
 
-## Dalsza weryfikacja — plan
+## Zamknięcie etapu
 
-- Zachować nadpisania nagłówków, marki Rogacki, paska akcji, fokusu i podglądu grafiki dyscypliny.
-- Sprawdzić wymagania źródeł klas dla własnych widoków i Shield.
-- Potwierdzić działanie odświeżania CSS przy `npm run dev` oraz brak podwójnego ładowania własnego arkusza.
-- Wykonać build i sprawdzić panel bez uruchomionego serwera Vite, bez błędów manifestu i brakujących plików.
-- Sprawdzić logowanie, pulpit, listy, formularze, menu rozwinięte/zwinięte i obsługiwany tryb ciemny oraz brak regresji witryny publicznej. Kontrole 320/375 px określone w #36 pozostają niewykonane; wcześniejsze odłożenie poprawek mobilnych #34 nie stanowi ich potwierdzenia.
-- Uruchomić odpowiednie testy, formatowanie PHP po jego zmianach i analizę statyczną. Wyniki z poprzedniego etapu nie są wynikami migracji motywu.
+| Kryterium #36 | Stan | Dowód |
+| --- | --- | --- |
+| Motyw ładowany przez Vite | spełnione | kroki 1–3, `AdminPanelProvider` (`viteTheme`) |
+| `npm run dev` bez `filament:assets` | spełnione | kroki 7–8 |
+| Build i panel bez serwera Vite | spełnione | kroki 4 i 10 |
+| Brak podwójnego CSS | spełnione | kroki 5 i 9 |
+| Wygląd widoków, tryb ciemny | częściowo, reszta przeniesiona do #80 | kroki 6, 11–13 |
+| Menu, 320/375 px, witryna publiczna | częściowo, reszta przeniesiona do #80 | krok 6 |
+| Zapis wyników | przeniesione do #80 | — |
 
-Użytkownik wykonuje kod, polecenia i Git. Asystent czyta pliki i uzupełnia ten rozdział po potwierdzonych krokach. Bez zmian zależności, edycji `vendor`, nowych gałęzi i worktree. Build wykonano; nie wykonano jeszcze testów ani commita tego etapu.
+Przeniesione do [#80](https://github.com/SebMagacy/sportowiada/issues/80) kontrole, których nie wykonano w tym etapie:
+
+- logowanie, pulpit, listy Użytkownicy, Ligi, Sezony i Role oraz ich formularze;
+- tryb ciemny formularzy i podglądu grafiki dyscypliny;
+- menu „Działania” po zaznaczeniu rekordów;
+- szerokości 320 i 375 px oraz rzeczywisty telefon;
+- brak regresji witryny publicznej.
+
+Od zakończenia etapu panel był sprawdzany w przeglądarce w ramach #74, #76 i #78 (rozdziały 58–59), ale tamte kontrole nie obejmowały pełnej listy powyżej.
