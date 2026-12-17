@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Actions\RebuildCategoryTree;
+use App\Exceptions\CategoryCannotBeDeletedException;
 use App\Models\Category;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -95,6 +96,18 @@ class CategoryTreeTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         $default->update(['parent_id' => $parent->id]);
+    }
+
+    public function test_default_category_cannot_be_deleted_directly(): void
+    {
+        $default = Category::query()->where('is_default', true)->sole();
+
+        try {
+            $default->delete();
+            $this->fail('Default category was deleted.');
+        } catch (CategoryCannotBeDeletedException) {
+            $this->assertModelExists($default);
+        }
     }
 
     public function test_failed_rebuild_rolls_back_structure_change(): void

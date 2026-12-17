@@ -8,6 +8,7 @@ use App\Filament\Actions\CatalogBulkActionGroup;
 use App\Filament\Resources\Categories\Pages\CreateCategory;
 use App\Filament\Resources\Categories\Pages\EditCategory;
 use App\Filament\Resources\Categories\Pages\ListCategories;
+use App\Filament\Schemas\Components\AuthorsSection;
 use App\Filament\Tables\LocalizedCollationSort;
 use App\Models\Category;
 use BackedEnum;
@@ -94,6 +95,8 @@ class CategoryResource extends Resource
                 Textarea::make('description')
                     ->label(__('categories.description'))
                     ->rows(4),
+
+                AuthorsSection::make(),
             ]);
     }
 

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Actions\RebuildCategoryTree;
+use App\Exceptions\CategoryCannotBeDeletedException;
 use App\Models\Concerns\HasAuthors;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -21,6 +22,26 @@ class Category extends Model
 
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
+
+    /**
+     * Tree columns are filled in by RebuildCategoryTree after the record is saved.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'depth' => 0,
+        'path' => '',
+        'tree_position' => 0,
+    ];
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Category $category): void {
+            if ($category->is_default) {
+                throw new CategoryCannotBeDeletedException;
+            }
+        });
+    }
 
     /**
      * @return array<string, string>

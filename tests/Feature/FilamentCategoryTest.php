@@ -178,6 +178,26 @@ class FilamentCategoryTest extends TestCase
         $this->assertNull($parent->refresh()->parent_id);
     }
 
+    public function test_edit_form_shows_read_only_author_information(): void
+    {
+        $author = User::factory()->create(['first_name' => 'Anna', 'last_name' => 'Autorska']);
+        $this->actingAs($author);
+        $category = Category::factory()->create();
+        $editor = $this->signInAdmin();
+        $editor->update(['first_name' => 'Edward', 'last_name' => 'Edytor']);
+        $category->update(['description' => 'Zmiana']);
+        app()->setLocale('pl');
+
+        Livewire::test(EditCategory::class, ['record' => $category->getRouteKey()])
+            ->assertSeeText(['Informacje', 'Autor', 'Anna Autorska', 'Utworzono', 'Zmodyfikował', 'Edward Edytor', 'Data modyfikacji']);
+
+        Livewire::test(EditCategory::class, ['record' => Category::query()->where('is_default', true)->sole()->getRouteKey()])
+            ->assertSeeText('—');
+
+        Livewire::test(CreateCategory::class)
+            ->assertDontSeeText('Informacje');
+    }
+
     public function test_default_category_has_no_parent_field(): void
     {
         $this->signInAdmin();
