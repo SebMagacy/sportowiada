@@ -1,6 +1,6 @@
 # Domena
 
-Zweryfikowano: 2026-12-06 @ f38f634
+Zweryfikowano: 2026-12-17 @ 64d4f40 + #42
 
 ## Wdrożone
 
@@ -22,6 +22,7 @@ Model docelowy: `Discipline → League → Project ← Season`. Dyscyplina proje
 
 - Model encji, edycje w sezonie, drużyny, składy, historia zasad. (#43)
 - Odpowiedzialność organizacji i publikacja. (#44)
-- Zakres pierwszej wersji publicznej. (#42)
+
+Zakres pierwszej wersji (MVP, rozszerzony, docelowy) i kolejność etapów: rozdz. 60 (#42). Plan, nie stan wdrożenia.
 
 Kierunek produktu (koncepcja, nie stan wdrożenia): `docs/44-koncepcja-produktu-sportowiada.md`.
