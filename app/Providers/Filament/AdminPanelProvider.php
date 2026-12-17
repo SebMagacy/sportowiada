@@ -111,7 +111,10 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Amber,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
-            ->plugin(FilamentShieldPlugin::make())
+            ->plugin(
+                FilamentShieldPlugin::make()
+                    ->navigationGroup(fn (): string => __('panel.navigation.permissions'))
+            )
             ->plugin(
                 KnowledgeBaseCompanionPlugin::make()
                     ->knowledgeBasePanelId('pomoc')

@@ -1,6 +1,6 @@
 # Środowisko
 
-Zweryfikowano: 2026-12-08 @ 0d0f436
+Zweryfikowano: 2026-12-11 @ e6d6c33 + #78
 
 ## Lokalnie
 
@@ -12,7 +12,7 @@ Zweryfikowano: 2026-12-08 @ 0d0f436
 
 - PHPUnit, SQLite `:memory:` (`phpunit.xml`). Domyślne testy nie dotykają lokalnego MySQL.
 - Grupa `mysql`: `phpunit.xml` ją pomija, `phpunit.mysql.xml` uruchamia tylko ją na MySQL, w bazie `sportowiada_test_a1b2`: `vendor/bin/phpunit --configuration=phpunit.mysql.xml`. Test sprawdza połączenie i nazwę bazy w `beforeRefreshingDatabase()`, zanim `RefreshDatabase` ją wyczyści. (`tests/Feature/LocalizedCollationSortMysqlTest.php`, #71)
-- Lokalnie uruchamiaj plik lub `--filter`. Pełny zestaw lokalnie trwał ok. 17 min (200 testów, rozdz. 49). Na GitHubie trwa ok. 1 min (255 testów, rozdz. 53): workflow `tests-trial.yml`, uruchamiany ręcznie (`gh workflow run tests-trial.yml --ref <gałąź>`, kod musi być wypchnięty). Pełny zestaw tylko przed PR lub na prośbę.
+- Lokalnie uruchamiaj plik lub `--filter`. Pełny zestaw lokalnie z `XDEBUG_MODE=off` trwa ok. 3,5 min (313 testów); z Xdebugiem ok. 20 min i przerywa się awarią procesu PHP (#78). Na GitHubie trwa ok. 1 min (255 testów, rozdz. 53): workflow `tests-trial.yml`, uruchamiany ręcznie (`gh workflow run tests-trial.yml --ref <gałąź>`, kod musi być wypchnięty). Pełny zestaw tylko przed PR lub na prośbę.
 - CI przy pushu: `audyt.yml` sprawdza PSR-4, kolizje wielkości liter w nazwach plików i odwołania do widoków. Linux rozróżnia wielkość liter, Windows nie. (`.github/workflows/`)
 - Lokalny PHP ma `xdebug.mode=develop`, co spowalnia testy. Z `XDEBUG_MODE=off` pliki `FilamentUserTest` i `FilamentCreateUserTest` przeszły w 25 s, a sam `FilamentCreateUserTest` z Xdebugiem trwał ok. 190 s (#66). Codex ustawia zmienną w `.codex/config.toml`. W PowerShell: `$env:XDEBUG_MODE='off'; php artisan test --compact <plik>`.
 - `DeleteDisciplinesConcurrencyTest` jest pomijany na SQLite. Wymaga MySQL i bazy `sportowiada_test_<hex>`, np.:

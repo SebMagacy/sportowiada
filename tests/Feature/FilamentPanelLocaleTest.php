@@ -30,6 +30,20 @@ class FilamentPanelLocaleTest extends TestCase
             ->assertOk()->assertSee('lang="'.$locale.'"', false)->assertSeeText($heading);
     }
 
+    #[TestWith(['pl', 'Panel', 'Uprawnienia'])]
+    #[TestWith(['en', 'Dashboard', 'Permissions'])]
+    #[TestWith(['de', 'Übersicht', 'Berechtigungen'])]
+    public function test_navigation_uses_application_labels(string $locale, string $dashboard, string $permissions): void
+    {
+        $user = $this->createPanelAdministrator();
+        $user->panel_locale = $locale;
+        $user->save();
+
+        $this->actingAs($user)->get(route('filament.panel.pages.dashboard'))
+            ->assertOk()->assertSeeText($dashboard)->assertSeeText($permissions)
+            ->assertDontSeeText('Filament Shield');
+    }
+
     #[TestWith([null])]
     #[TestWith(['xx'])]
     public function test_missing_or_invalid_preference_uses_application_language(?string $locale): void
