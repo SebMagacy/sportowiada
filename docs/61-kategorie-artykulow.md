@@ -72,4 +72,14 @@ Wspólny komponent [`AuthorsSection`](../app/Filament/Schemas/Components/Authors
 | Pełny zestaw po poprawkach | 342 zaliczone, 2 pominięte |
 | Pint, PHPStan po poprawkach | bez uwag |
 
-Do wykonania: sprawdzenie w przeglądarce (lista #85).
+Sprawdzenie w przeglądarce (Sebastian, 2026-12-19): wszystkie punkty zaliczone.
+
+1. Menu „Treści” → „Kategorie” w PL, EN i DE.
+2. Drzewo alfabetyczne z wcięciami, „Bez kategorii” na liście.
+3. Wyszukiwanie po nazwie i aliasie oraz sortowanie kolumnami: płaska lista ze ścieżkami, powrót do drzewa, rozmiary strony 10/20/50/100 (domyślnie 20).
+4. Alias z nazwy, unikalność w obrębie rodzica.
+5. Lista rodziców bez samej kategorii i potomków. Zmiana nazwy i przeniesienie gałęzi aktualizują ścieżki.
+6. Sekcja „Informacje” w edycji, „—” przy braku autora, brak sekcji przy dodawaniu.
+7. „Bez kategorii”: brak pola rodzica, edycja nazwy i opisu.
+8. Usuwanie: zwykła kategoria usunięta. „Bez kategorii”, kategoria z podkategoriami i zaznaczenie mieszane zablokowane bez zmian.
+9. Brak uprawnień: brak pozycji w menu, 403 dla adresu listy.
