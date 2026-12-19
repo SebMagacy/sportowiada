@@ -8,6 +8,14 @@ return [
     'dashboard' => 'Dashboard',
     'navigation' => [
         'permissions' => 'Permissions',
+        'content' => 'Content',
+    ],
+    'authors' => [
+        'heading' => 'Information',
+        'created_by' => 'Author',
+        'created_at' => 'Created',
+        'updated_by' => 'Modified by',
+        'updated_at' => 'Modified',
     ],
     'locale' => [
         'heading' => 'Change the panel language?',

@@ -73,3 +73,4 @@ Aktualny stan projektu w skrócie: [baza wiedzy `.ai/knowledge/`](../.ai/knowled
 - [58. Wspólny pasek akcji formularzy i pomoc kontekstowa — issue #74](58-pasek-akcji-formularzy.md)
 - [59. Niemieckie tłumaczenia panelu — issue #78](59-tlumaczenia-de.md)
 - [60. Zakres pierwszej wersji — issue #42](60-zakres-pierwszej-wersji.md)
+- [61. Katalog kategorii artykułów — issue #85](61-kategorie-artykulow.md)

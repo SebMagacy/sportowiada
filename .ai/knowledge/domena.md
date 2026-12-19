@@ -1,6 +1,6 @@
 # Domena
 
-Zweryfikowano: 2026-12-17 @ 64d4f40 + #42
+Zweryfikowano: 2026-12-17 @ 0552445 + #85
 
 ## Wdrożone
 
@@ -9,6 +9,8 @@ Zweryfikowano: 2026-12-17 @ 64d4f40 + #42
 - `Season`: tylko `name` (unique), tekst dowolny, np. „2026/2027”. (`2026_11_15_192534_create_seasons_table.php`, rozdz. 35)
 - `League`: `name`, `description`, `discipline_id` (`restrictOnDelete`); unique `(discipline_id, name)`. Bez właściciela: `owner_id` usunięto. (`2026_11_17_164034_remove_owner_from_leagues_table.php`, #25)
 - `User`: `first_name`, `last_name` (kolumnę `name` usunięto), `created_by`, `updated_by`, `is_blocked`, `last_login_at`, `panel_locale`; role przez Spatie. (`app/Models/User.php`, migracje `users`)
+- `Category`: drzewo przez `parent_id`; `depth`, `path`, `tree_position` przelicza `RebuildCategoryTree` w transakcji `Category::save()`, tylko przy nowej kategorii lub zmianie `parent_id`/`name`. Alias unikalny w rodzicu: indeks na generowanej `parent_key` (`coalesce(parent_id, 0)`). `path` to `TEXT`. „Bez kategorii” (`is_default`) z migracji: bez rodzica, nieusuwalna (zdarzenie `deleting` i `DeleteCategories`; usuwanie zapytaniem omija zdarzenie). (#85, rozdz. 61)
+- `HasAuthors` (`app/Models/Concerns`): `created_by`/`updated_by` z zalogowanego użytkownika, relacje `creator`/`updater`. Dla nowych encji. (#85)
 
 ## Zatwierdzone, niewdrożone
 

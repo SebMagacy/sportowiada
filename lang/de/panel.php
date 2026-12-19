@@ -8,6 +8,14 @@ return [
     'dashboard' => 'Übersicht',
     'navigation' => [
         'permissions' => 'Berechtigungen',
+        'content' => 'Inhalte',
+    ],
+    'authors' => [
+        'heading' => 'Informationen',
+        'created_by' => 'Autor',
+        'created_at' => 'Erstellt am',
+        'updated_by' => 'Geändert von',
+        'updated_at' => 'Geändert am',
     ],
     'locale' => [
         'heading' => 'Sprache des Administrationsbereichs ändern?',
