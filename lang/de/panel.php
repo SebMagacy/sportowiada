@@ -22,4 +22,9 @@ return [
         'description' => 'Der Administrationsbereich wird neu geladen. Nicht gespeicherte Änderungen im Formular gehen verloren.',
         'confirm' => 'Sprache ändern',
     ],
+    'alias' => [
+        'label' => 'Alias',
+        'help' => 'Kleinbuchstaben ohne Sonderzeichen, Ziffern und einzelne Bindestriche, z. B. pilka-nozna.',
+        'regenerate' => 'Alias neu erzeugen',
+    ],
 ];

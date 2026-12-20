@@ -22,4 +22,9 @@ return [
         'description' => 'The panel will reload. Unsaved changes in the form will be lost.',
         'confirm' => 'Change language',
     ],
+    'alias' => [
+        'label' => 'Alias',
+        'help' => 'Lowercase letters without diacritics, digits and single hyphens, e.g. pilka-nozna.',
+        'regenerate' => 'Regenerate alias',
+    ],
 ];
