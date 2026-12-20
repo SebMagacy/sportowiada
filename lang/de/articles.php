@@ -19,4 +19,7 @@ return [
     ],
 
     'read_more' => 'Weiterlesen',
+    'title' => 'Artikel',
+    'singular' => 'Artikel',
+    'create_title' => 'Artikel hinzufügen',
 ];

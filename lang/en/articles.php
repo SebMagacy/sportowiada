@@ -19,4 +19,7 @@ return [
     ],
 
     'read_more' => 'Read more',
+    'title' => 'Articles',
+    'singular' => 'article',
+    'create_title' => 'Add article',
 ];
