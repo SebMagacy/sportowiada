@@ -4,7 +4,7 @@ Dokumentacja tworzenia i rozwoju aplikacji krok po kroku.
 
 Aktualny stan projektu w skrócie: [baza wiedzy `.ai/knowledge/`](../.ai/knowledge/index.md). [Kontekst projektu](00-kontekst-projektu.md) jest archiwum ustaleń do 06.12.2026. Rozdziały zachowują historię nauki; opisany w nich własny panel (legacy-admin) został usunięty. Aktualny `/admin` obsługuje Filament z rolami i Policies. Status wykonania i weryfikacji sprawdzaj w treści rozdziału.
 
-[Słownik pojęć](slownik-pojec.md)
+[Słownik pojęć](slownik-pojec.md) · [Architektura i zasady rozwoju](architektura.md)
 
 ## Kierunek produktu
 
