@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ArticlePublicationState;
 use App\Enums\ArticleStatus;
 use App\Enums\ContentLanguage;
+use App\Filament\RichContent\ReadMoreBlock;
 use App\Models\Concerns\HasAuthors;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -54,6 +55,19 @@ class Article extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function hasReadMore(): bool
+    {
+        return ReadMoreBlock::countIn($this->content) > 0;
+    }
+
+    /**
+     * Introduction for article lists: content before the separator, the whole content without one.
+     */
+    public function introContent(): string
+    {
+        return ReadMoreBlock::introFrom($this->content) ?? $this->content;
     }
 
     /**

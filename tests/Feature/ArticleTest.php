@@ -87,4 +87,17 @@ class ArticleTest extends TestCase
 
         $category->delete();
     }
+
+    public function test_intro_content_uses_read_more_separator(): void
+    {
+        $separator = '<div data-type="customBlock" data-config="null" data-id="read_more"></div>';
+
+        $split = Article::factory()->make(['content' => '<p>Wstęp</p>'.$separator.'<p>Reszta</p>']);
+        $whole = Article::factory()->make(['content' => '<p>Treść</p>']);
+
+        $this->assertTrue($split->hasReadMore());
+        $this->assertSame('<p>Wstęp</p>', $split->introContent());
+        $this->assertFalse($whole->hasReadMore());
+        $this->assertSame('<p>Treść</p>', $whole->introContent());
+    }
 }

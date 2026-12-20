@@ -17,4 +17,6 @@ return [
         'en' => 'English',
         'de' => 'German',
     ],
+
+    'read_more' => 'Read more',
 ];
