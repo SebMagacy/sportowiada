@@ -6,6 +6,7 @@ use App\Filament\Resources\Categories\CategoryResource;
 use App\Filament\Resources\Categories\Pages\CreateCategory;
 use App\Filament\Resources\Categories\Pages\EditCategory;
 use App\Filament\Resources\Categories\Pages\ListCategories;
+use App\Models\Article;
 use App\Models\Category;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
@@ -229,15 +230,17 @@ class FilamentCategoryTest extends TestCase
         $this->assertModelExists($remaining);
     }
 
-    public function test_bulk_delete_with_default_or_parent_category_deletes_nothing(): void
+    public function test_bulk_delete_with_protected_category_deletes_nothing(): void
     {
         $this->signInAdmin();
         $default = Category::query()->where('is_default', true)->sole();
         $parent = Category::factory()->create();
         Category::factory()->childOf($parent)->create();
+        $withArticle = Category::factory()->create();
+        Article::factory()->for($withArticle)->create();
         $leaf = Category::factory()->create();
 
-        foreach ([$default, $parent] as $protected) {
+        foreach ([$default, $parent, $withArticle] as $protected) {
             Livewire::test(ListCategories::class)
                 ->selectTableRecords([$leaf->id, $protected->id])
                 ->callAction(TestAction::make('delete')->table()->bulk())
