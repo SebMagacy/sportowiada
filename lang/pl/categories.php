@@ -5,7 +5,6 @@ return [
     'singular' => 'kategoria',
     'create_title' => 'Dodaj kategorię',
     'name' => 'Nazwa',
-    'alias' => 'Alias',
     'alias_help' => 'Małe litery bez polskich znaków, cyfry i pojedyncze myślniki, np. pilka-nozna. Unikalny w obrębie kategorii nadrzędnej.',
     'parent' => 'Kategoria nadrzędna',
     'parent_placeholder' => 'Brak (kategoria główna)',

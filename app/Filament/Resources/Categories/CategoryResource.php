@@ -8,6 +8,7 @@ use App\Filament\Actions\CatalogBulkActionGroup;
 use App\Filament\Resources\Categories\Pages\CreateCategory;
 use App\Filament\Resources\Categories\Pages\EditCategory;
 use App\Filament\Resources\Categories\Pages\ListCategories;
+use App\Filament\Schemas\Components\AliasInput;
 use App\Filament\Schemas\Components\AuthorsSection;
 use App\Filament\Tables\LocalizedCollationSort;
 use App\Models\Category;
@@ -20,7 +21,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -28,7 +28,6 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\HtmlString;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Unique;
 
 class CategoryResource extends Resource
@@ -58,22 +57,14 @@ class CategoryResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label(__('categories.name'))
-                    ->required()
-                    ->maxLength(255)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function (Get $get, Set $set, ?string $state, string $operation): void {
-                        if ($operation === 'create' && blank($get('alias'))) {
-                            $set('alias', Str::slug($state ?? ''));
-                        }
-                    }),
+                AliasInput::source(
+                    TextInput::make('name')
+                        ->label(__('categories.name'))
+                        ->required()
+                        ->maxLength(255),
+                ),
 
-                TextInput::make('alias')
-                    ->label(__('categories.alias'))
-                    ->required()
-                    ->maxLength(255)
-                    ->regex('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/')
+                AliasInput::make()
                     ->unique(modifyRuleUsing: fn (Unique $rule, Get $get): Unique => $rule->where('parent_key', $get('parent_id') ?? 0))
                     ->helperText(__('categories.alias_help')),
 
@@ -114,7 +105,7 @@ class CategoryResource extends Resource
                     ->sortable(query: LocalizedCollationSort::by(['name'])),
 
                 TextColumn::make('alias')
-                    ->label(__('categories.alias'))
+                    ->label(__('panel.alias.label'))
                     ->searchable(),
 
                 TextColumn::make('creator.full_name')

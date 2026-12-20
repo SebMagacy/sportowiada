@@ -4,11 +4,9 @@ return [
     'title' => 'Disziplinen',
     'name' => 'Name',
     'create_title' => 'Disziplin hinzufügen',
-    'alias' => 'Alias',
     'save' => 'Speichern',
     'cancel' => 'Abbrechen',
     'created' => 'Die Disziplin wurde hinzugefügt.',
-    'alias_help' => 'Kleine ASCII-Buchstaben, Ziffern und einzelne Bindestriche, z. B. pilka-nozna.',
     'icon' => 'Bild der Disziplin',
     'description' => 'Beschreibung',
     'empty' => [

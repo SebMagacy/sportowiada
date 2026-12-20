@@ -22,4 +22,9 @@ return [
         'description' => 'Panel zostanie odświeżony. Niezapisane zmiany w formularzu zostaną utracone.',
         'confirm' => 'Zmień język',
     ],
+    'alias' => [
+        'label' => 'Alias',
+        'help' => 'Małe litery bez polskich znaków, cyfry i pojedyncze myślniki, np. pilka-nozna.',
+        'regenerate' => 'Wygeneruj alias ponownie',
+    ],
 ];

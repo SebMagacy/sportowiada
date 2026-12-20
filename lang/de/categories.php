@@ -5,7 +5,6 @@ return [
     'singular' => 'Kategorie',
     'create_title' => 'Kategorie hinzufügen',
     'name' => 'Name',
-    'alias' => 'Alias',
     'alias_help' => 'Kleinbuchstaben ohne Sonderzeichen, Ziffern und einzelne Bindestriche, z. B. fussball. Eindeutig innerhalb der übergeordneten Kategorie.',
     'parent' => 'Übergeordnete Kategorie',
     'parent_placeholder' => 'Keine (Hauptkategorie)',

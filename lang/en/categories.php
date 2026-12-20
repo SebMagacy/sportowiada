@@ -5,7 +5,6 @@ return [
     'singular' => 'category',
     'create_title' => 'Add category',
     'name' => 'Name',
-    'alias' => 'Alias',
     'alias_help' => 'Lowercase letters without diacritics, digits and single hyphens, e.g. football. Unique within the parent category.',
     'parent' => 'Parent category',
     'parent_placeholder' => 'None (top-level category)',

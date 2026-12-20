@@ -8,6 +8,7 @@ use App\Filament\Actions\CatalogBulkActionGroup;
 use App\Filament\Resources\Disciplines\Pages\CreateDiscipline;
 use App\Filament\Resources\Disciplines\Pages\EditDiscipline;
 use App\Filament\Resources\Disciplines\Pages\ListDisciplines;
+use App\Filament\Schemas\Components\AliasInput;
 use App\Models\Discipline;
 use BackedEnum;
 use Filament\Actions\DeleteBulkAction;
@@ -43,18 +44,15 @@ class DisciplineResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label(__('disciplines.name'))
-                    ->required()
-                    ->maxLength(255),
+                AliasInput::source(
+                    TextInput::make('name')
+                        ->label(__('disciplines.name'))
+                        ->required()
+                        ->maxLength(255),
+                ),
 
-                TextInput::make('alias')
-                    ->label(__('disciplines.alias'))
-                    ->required()
-                    ->maxLength(255)
-                    ->regex('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/')
-                    ->unique()
-                    ->helperText(__('disciplines.alias_help')),
+                AliasInput::make()
+                    ->unique(),
 
                 RichEditor::make('description')
                     ->label(__('disciplines.description'))
@@ -104,7 +102,7 @@ class DisciplineResource extends Resource
                     ->label(__('disciplines.name'))
                     ->searchable(),
                 TextColumn::make('alias')
-                    ->label(__('disciplines.alias')),
+                    ->label(__('panel.alias.label')),
                 TextColumn::make('id')
                     ->label('ID'),
             ])

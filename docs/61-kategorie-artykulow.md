@@ -41,7 +41,7 @@ Wspólny komponent [`AuthorsSection`](../app/Filament/Schemas/Components/Authors
 
 [`CategoryResource`](../app/Filament/Resources/Categories/CategoryResource.php) w nowej grupie menu „Treści” / „Content” / „Inhalte” (`panel.navigation.content`).
 
-- **Formularz:** nazwa, alias (przy dodawaniu generowany z nazwy, jeśli pusty), kategoria nadrzędna (opcje ze ścieżką, w porządku drzewa), opis. Wspólny pasek akcji z #74. Pomoc kontekstowa: `null` (rozdz. 60).
+- **Formularz:** nazwa, alias (przy dodawaniu generowany z nazwy, od #100 wspólnym komponentem `AliasInput`, rozdz. 62), kategoria nadrzędna (opcje ze ścieżką, w porządku drzewa), opis. Wspólny pasek akcji z #74. Pomoc kontekstowa: `null` (rozdz. 60).
 - **Lista według decyzji #81:**
   - domyślnie porządek drzewa z wcięciami;
   - przy wyszukiwaniu (nazwa, alias) lub sortowaniu po kolumnie pełna ścieżka zamiast wcięć;
