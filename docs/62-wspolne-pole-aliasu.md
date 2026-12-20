@@ -68,4 +68,12 @@ Walidację formatu i długości obejmuje dotychczasowy `FilamentDisciplineTest`.
 | Pint, PHPStan | bez uwag (asystent) |
 | Pełny zestaw w GitHub Actions (`tests-trial`, gałąź `100-alias-input`, `7c5059a`) | 356 zaliczonych, 2 pominięte (Sebastian) |
 
-Do wykonania: sprawdzenie w przeglądarce (generowanie, ręczna zmiana, ikona z podpowiedzią i obsługą klawiaturą, edycja, PL/EN/DE, zapis).
+Sprawdzenie w przeglądarce (Sebastian, 2026-12-20, kategorie i dyscypliny): wszystkie punkty zaliczone.
+
+1. Dodawanie: „Sport” → „!!!” → „Sport lokalny” daje `sport`, `sport`, `sport-lokalny`.
+2. Ręczny alias, także wpisany przed nazwą, nie jest nadpisywany.
+3. Ikona ustawia alias z nazwy i przywraca tryb automatyczny. Przy „!!!” nic nie zmienia.
+4. Ikona ma podpowiedź, fokus i działa z klawiatury (Enter, spacja).
+5. Edycja: zmiana nazwy nie zmienia aliasu, ikona generuje nowy.
+6. PL/EN/DE: etykieta, podpowiedzi, nazwa ikony, kolumna „Alias”.
+7. Zapis z wygenerowanym aliasem, unikalność bez zmian (kategorie w obrębie rodzica, dyscypliny globalnie).
