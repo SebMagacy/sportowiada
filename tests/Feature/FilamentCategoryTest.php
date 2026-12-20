@@ -114,6 +114,16 @@ class FilamentCategoryTest extends TestCase
             ->assertSeeText('Ewa Adamska');
     }
 
+    public function test_list_shows_dates_in_warsaw_time(): void
+    {
+        $this->signInAdmin();
+        Category::factory()->create(['updated_at' => '2026-07-01 22:30:00']);
+
+        Livewire::test(ListCategories::class)
+            ->assertSeeText('00:30:00')
+            ->assertDontSeeText('22:30:00');
+    }
+
     public function test_list_offers_agreed_page_sizes(): void
     {
         $this->signInAdmin();
