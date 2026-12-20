@@ -66,5 +66,6 @@ Walidację formatu i długości obejmuje dotychczasowy `FilamentDisciplineTest`.
 | `FilamentAliasInputTest` | 14 zaliczonych (Sebastian i asystent) |
 | Kategorie, dyscypliny, tłumaczenia, `RecordFormToolbarTest` | 62 zaliczone (asystent) |
 | Pint, PHPStan | bez uwag (asystent) |
+| Pełny zestaw w GitHub Actions (`tests-trial`, gałąź `100-alias-input`, `7c5059a`) | 356 zaliczonych, 2 pominięte (Sebastian) |
 
-Do wykonania: pełny zestaw testów (`tests-trial` w GitHub Actions, uruchamia Sebastian) i sprawdzenie w przeglądarce (generowanie, ręczna zmiana, ikona z podpowiedzią i obsługą klawiaturą, edycja, PL/EN/DE, zapis).
+Do wykonania: sprawdzenie w przeglądarce (generowanie, ręczna zmiana, ikona z podpowiedzią i obsługą klawiaturą, edycja, PL/EN/DE, zapis).
