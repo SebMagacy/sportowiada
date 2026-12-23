@@ -22,4 +22,21 @@ return [
     'title' => 'Artikel',
     'singular' => 'Artikel',
     'create_title' => 'Artikel hinzufügen',
+
+    'tabs' => [
+        'content' => 'Inhalt',
+        'publishing' => 'Veröffentlichung',
+    ],
+    'fields' => [
+        'title' => 'Titel',
+        'content' => 'Inhalt',
+        'status' => 'Status',
+        'category' => 'Kategorie',
+        'featured' => 'Hervorgehoben',
+        'language' => 'Sprache',
+        'publish_up' => 'Veröffentlichen ab',
+        'publish_down' => 'Veröffentlichen bis',
+    ],
+    'read_more_limit' => 'Der Inhalt darf höchstens einen „Weiterlesen“-Trenner enthalten.',
+    'publish_down_after' => 'Das Veröffentlichungsende muss nach dem Beginn liegen.',
 ];

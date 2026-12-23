@@ -22,4 +22,21 @@ return [
     'title' => 'Articles',
     'singular' => 'article',
     'create_title' => 'Add article',
+
+    'tabs' => [
+        'content' => 'Content',
+        'publishing' => 'Publishing',
+    ],
+    'fields' => [
+        'title' => 'Title',
+        'content' => 'Content',
+        'status' => 'Status',
+        'category' => 'Category',
+        'featured' => 'Featured',
+        'language' => 'Language',
+        'publish_up' => 'Publish from',
+        'publish_down' => 'Publish until',
+    ],
+    'read_more_limit' => 'The content may contain at most one "Read more" separator.',
+    'publish_down_after' => 'The publication end must be later than its start.',
 ];

@@ -22,4 +22,21 @@ return [
     'title' => 'Artykuły',
     'singular' => 'Artykuł',
     'create_title' => 'Dodaj artykuł',
+
+    'tabs' => [
+        'content' => 'Treść',
+        'publishing' => 'Publikacja',
+    ],
+    'fields' => [
+        'title' => 'Tytuł',
+        'content' => 'Treść',
+        'status' => 'Status',
+        'category' => 'Kategoria',
+        'featured' => 'Wyróżniony',
+        'language' => 'Język',
+        'publish_up' => 'Publikuj od',
+        'publish_down' => 'Publikuj do',
+    ],
+    'read_more_limit' => 'Treść może zawierać najwyżej jeden separator „Czytaj więcej”.',
+    'publish_down_after' => 'Koniec publikacji musi być późniejszy niż jej początek.',
 ];

@@ -40,7 +40,7 @@ class ReadMoreBlock extends RichContentCustomBlock
     /**
      * Number of separators anywhere in the content.
      */
-    public static function countIn(?string $content): int
+    public static function countIn(string|array|null $content): int
     {
         return self::countInNodes(self::nodes($content));
     }
@@ -49,7 +49,7 @@ class ReadMoreBlock extends RichContentCustomBlock
      * Content before the first separator in editor format, or null without a separator.
      * The result must still be rendered with RichContentRenderer::toHtml() before display.
      */
-    public static function introFrom(?string $content): ?string
+    public static function introFrom(string|array|null $content): ?string
     {
         $nodes = self::nodes($content);
 
@@ -65,7 +65,7 @@ class ReadMoreBlock extends RichContentCustomBlock
     /**
      * True when the content has no text, separators ignored.
      */
-    public static function isEmpty(?string $content): bool
+    public static function isEmpty(string|array|null $content): bool
     {
         return trim(RichContentRenderer::make($content)->toText()) === '';
     }
@@ -73,7 +73,7 @@ class ReadMoreBlock extends RichContentCustomBlock
     /**
      * @return array<int, array<string, mixed>>
      */
-    private static function nodes(?string $content): array
+    private static function nodes(string|array|null $content): array
     {
         return RichContentRenderer::make($content)->toArray()['content'] ?? [];
     }
