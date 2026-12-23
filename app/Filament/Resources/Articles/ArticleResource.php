@@ -2,19 +2,21 @@
 
 namespace App\Filament\Resources\Articles;
 
+use App\Enums\ArticlePublicationState;
 use App\Enums\ArticleStatus;
 use App\Enums\ContentLanguage;
+use App\Filament\Actions\CatalogBulkActionGroup;
 use App\Filament\Resources\Articles\Pages\CreateArticle;
 use App\Filament\Resources\Articles\Pages\EditArticle;
 use App\Filament\Resources\Articles\Pages\ListArticles;
 use App\Filament\RichContent\ReadMoreBlock;
 use App\Filament\Schemas\Components\AliasInput;
 use App\Filament\Schemas\Components\AuthorsSection;
+use App\Filament\Tables\LocalizedCollationSort;
 use App\Models\Article;
 use App\Models\Category;
 use BackedEnum;
 use Closure;
-use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
@@ -30,6 +32,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -67,7 +70,7 @@ class ArticleResource extends Resource
                         ->maxLength(255),
                 ),
 
-                AliasInput::make()->unique(),
+                AliasInput::make('title')->unique(),
 
                 Tabs::make()
                     ->tabs([
@@ -149,16 +152,52 @@ class ArticleResource extends Resource
             ->recordTitleAttribute('title')
             ->columns([
                 TextColumn::make('title')
-                    ->searchable(),
+                    ->label(__('articles.fields.title'))
+                    ->searchable(['title', 'alias'])
+                    ->sortable(query: LocalizedCollationSort::by(['title'])),
+
+                TextColumn::make('category.path')
+                    ->label(__('articles.fields.category')),
+
+                TextColumn::make('publication_state')
+                    ->label(__('articles.fields.publication_state'))
+                    ->state(fn (Article $record): ArticlePublicationState => $record->publicationState())
+                    ->badge(),
+
+                ToggleColumn::make('featured')
+                    ->label(__('articles.fields.featured'))
+                    ->disabled(fn (Article $record): bool => ! static::canEdit($record)),
+
+                TextColumn::make('language')
+                    ->label(__('articles.fields.language')),
+
+                TextColumn::make('creator.full_name')
+                    ->label(__('panel.authors.created_by'))
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => LocalizedCollationSort::apply(
+                        $query
+                            ->leftJoin('users as authors', 'authors.id', '=', 'articles.created_by')
+                            ->select('articles.*'),
+                        ['authors.last_name', 'authors.first_name'],
+                        $direction,
+                    )),
+
+                TextColumn::make('updated_at')
+                    ->label(__('panel.authors.updated_at'))
+                    ->dateTime()
+                    ->sortable(),
+
+                TextColumn::make('id')
+                    ->label('ID')
+                    ->sortable(),
             ])
-            ->filters([
-                //
-            ])
+            ->defaultSort('id', 'desc')
+            ->paginated([10, 20, 50, 100])
+            ->defaultPaginationPageOption(20)
             ->recordActions([
                 EditAction::make(),
             ])
             ->toolbarActions([
-                BulkActionGroup::make([
+                CatalogBulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
             ]);

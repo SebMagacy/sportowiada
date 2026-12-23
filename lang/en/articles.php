@@ -36,6 +36,7 @@ return [
         'language' => 'Language',
         'publish_up' => 'Publish from',
         'publish_down' => 'Publish until',
+        'publication_state' => 'Publication state',
     ],
     'read_more_limit' => 'The content may contain at most one "Read more" separator.',
     'publish_down_after' => 'The publication end must be later than its start.',

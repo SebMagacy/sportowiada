@@ -36,6 +36,7 @@ return [
         'language' => 'Sprache',
         'publish_up' => 'Veröffentlichen ab',
         'publish_down' => 'Veröffentlichen bis',
+        'publication_state' => 'Veröffentlichungsstatus',
     ],
     'read_more_limit' => 'Der Inhalt darf höchstens einen „Weiterlesen“-Trenner enthalten.',
     'publish_down_after' => 'Das Veröffentlichungsende muss nach dem Beginn liegen.',

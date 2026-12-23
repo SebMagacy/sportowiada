@@ -36,6 +36,7 @@ return [
         'language' => 'Język',
         'publish_up' => 'Publikuj od',
         'publish_down' => 'Publikuj do',
+        'publication_state' => 'Stan publikacji',
     ],
     'read_more_limit' => 'Treść może zawierać najwyżej jeden separator „Czytaj więcej”.',
     'publish_down_after' => 'Koniec publikacji musi być późniejszy niż jej początek.',
