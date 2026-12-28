@@ -149,6 +149,61 @@ class FilamentArticleTest extends TestCase
             ->assertCanNotSeeTableRecords([$byTitle]);
     }
 
+    public function test_publication_state_filter_shows_only_articles_in_that_state(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        $articles = [
+            'unpublished' => Article::factory()->create(),
+            'scheduled' => Article::factory()->published()->create(['publish_up' => now()->addDay()]),
+            'published' => Article::factory()->published()->create(),
+            'expired' => Article::factory()->published()->create(['publish_down' => now()->subDay()]),
+        ];
+
+        foreach ($articles as $state => $article) {
+            Livewire::test(ListArticles::class)
+                ->filterTable('publication_state', $state)
+                ->assertCanSeeTableRecords([$article])
+                ->assertCanNotSeeTableRecords(array_values(array_diff_key($articles, [$state => true])));
+        }
+    }
+
+    public function test_category_and_featured_filters(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        $category = Category::factory()->create();
+        $inCategory = Article::factory()->for($category)->create();
+        $featured = Article::factory()->featured()->create();
+
+        Livewire::test(ListArticles::class)
+            ->filterTable('category_id', $category->id)
+            ->assertCanSeeTableRecords([$inCategory])
+            ->assertCanNotSeeTableRecords([$featured])
+            ->resetTableFilters()
+            ->filterTable('featured', true)
+            ->assertCanSeeTableRecords([$featured])
+            ->assertCanNotSeeTableRecords([$inCategory]);
+    }
+
+    public function test_empty_list_shows_guidance_until_first_article_exists(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        app()->setLocale('pl');
+
+        $page = Livewire::test(ListArticles::class)
+            ->assertActionHidden('create')
+            ->assertSeeText('Nie utworzono jeszcze żadnego artykułu.')
+            ->assertSee('href="'.ArticleResource::getUrl('create').'"', false);
+
+        $article = Article::factory()->create();
+
+        $page->refresh()
+            ->assertCanSeeTableRecords([$article])
+            ->assertActionVisible('create')
+            ->filterTable('publication_state', 'expired')
+            ->assertCanNotSeeTableRecords([$article])
+            ->assertDontSeeText('Nie utworzono jeszcze żadnego artykułu.');
+    }
+
     public function test_featured_toggle_requires_update_permission(): void
     {
         $article = Article::factory()->create();

@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'empty' => [
+        'heading' => 'Es wurden noch keine Artikel erstellt.',
+        'description' => 'Ein Artikel ist ein auf der Website veröffentlichter Inhalt, zum Beispiel eine Spielvorschau oder ein Spielbericht. Fügen Sie Ihren ersten Artikel hinzu, um mit dem Veröffentlichen zu beginnen.',
+    ],
     'status' => [
         'unpublished' => 'Nicht veröffentlicht',
         'published' => 'Veröffentlicht',

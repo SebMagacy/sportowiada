@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'empty' => [
+        'heading' => 'Nie utworzono jeszcze żadnego artykułu.',
+        'description' => 'Artykuł to treść publikowana w serwisie, na przykład zapowiedź lub relacja z meczu. Dodaj pierwszy artykuł, aby rozpocząć publikowanie.',
+    ],
     'status' => [
         'unpublished' => 'Nieopublikowany',
         'published' => 'Opublikowany',

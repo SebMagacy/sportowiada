@@ -33,6 +33,8 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -189,6 +191,23 @@ class ArticleResource extends Resource
                 TextColumn::make('id')
                     ->label('ID')
                     ->sortable(),
+            ])
+            ->filters([
+                SelectFilter::make('publication_state')
+                    ->label(__('articles.fields.publication_state'))
+                    ->options(ArticlePublicationState::class)
+                    ->query(fn (Builder $query, array $data): Builder => filled($data['value'])
+                        ? $query->wherePublicationState(ArticlePublicationState::from($data['value']))
+                        : $query),
+
+                SelectFilter::make('category_id')
+                    ->label(__('articles.fields.category'))
+                    ->relationship('category', 'path', fn (Builder $query): Builder => $query->orderBy('tree_position'))
+                    ->searchable()
+                    ->preload(),
+
+                TernaryFilter::make('featured')
+                    ->label(__('articles.fields.featured')),
             ])
             ->defaultSort('id', 'desc')
             ->paginated([10, 20, 50, 100])

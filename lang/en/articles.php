@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'empty' => [
+        'heading' => 'No articles have been created yet.',
+        'description' => 'An article is content published on the site, such as a match preview or report. Add your first article to start publishing.',
+    ],
     'status' => [
         'unpublished' => 'Unpublished',
         'published' => 'Published',
