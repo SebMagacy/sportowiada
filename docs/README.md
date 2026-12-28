@@ -76,3 +76,4 @@ Aktualny stan projektu w skrócie: [baza wiedzy `.ai/knowledge/`](../.ai/knowled
 - [60. Zakres pierwszej wersji — issue #42](60-zakres-pierwszej-wersji.md)
 - [61. Katalog kategorii artykułów — issue #85](61-kategorie-artykulow.md)
 - [62. Wspólne pole aliasu w formularzach panelu — issue #100](62-wspolne-pole-aliasu.md)
+- [63. Artykuły i publikacja — issue #86](63-artykuly-i-publikacja.md)

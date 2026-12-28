@@ -4,6 +4,9 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\Articles\ArticleResource;
 use App\Filament\Resources\Categories\CategoryResource;
+use App\Filament\Resources\Disciplines\DisciplineResource;
+use App\Filament\Resources\Leagues\LeagueResource;
+use App\Filament\Resources\Roles\RoleResource;
 use App\Filament\Resources\Seasons\SeasonResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
@@ -35,8 +38,37 @@ class FilamentEditorAccessTest extends TestCase
             $this->get($resource::getUrl('create'))->assertOk();
         }
 
-        foreach ([SeasonResource::class, UserResource::class] as $resource) {
+        foreach ([
+            DisciplineResource::class,
+            LeagueResource::class,
+            SeasonResource::class,
+            UserResource::class,
+            RoleResource::class,
+        ] as $resource) {
             $this->get($resource::getUrl('index'))->assertForbidden();
         }
+    }
+
+    public function test_editor_can_open_help_panel(): void
+    {
+        $this->seed(EditorRoleSeeder::class);
+        $editor = User::factory()->create();
+        $editor->assignRole(['panel_user', 'editor']);
+
+        $this->actingAs($editor)
+            ->followingRedirects()
+            ->get('/pomoc')
+            ->assertOk();
+    }
+
+    public function test_editor_role_alone_does_not_open_panel(): void
+    {
+        $this->seed(EditorRoleSeeder::class);
+        $editor = User::factory()->create();
+        $editor->assignRole('editor');
+
+        $this->actingAs($editor)
+            ->get(ArticleResource::getUrl('index'))
+            ->assertForbidden();
     }
 }

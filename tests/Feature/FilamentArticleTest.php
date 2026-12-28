@@ -263,4 +263,18 @@ class FilamentArticleTest extends TestCase
             ->callAction(TestAction::make('regenerateAlias')->schemaComponent('alias'))
             ->assertSchemaStateSet(['alias' => 'nowy-tytul']);
     }
+
+    public function test_second_article_with_same_title_requires_another_alias(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+        Article::factory()->create(['title' => 'Mecz otwarcia', 'alias' => 'mecz-otwarcia']);
+
+        Livewire::test(CreateArticle::class)
+            ->fillForm(['title' => 'Mecz otwarcia', 'content' => '<p>Relacja</p>'])
+            ->assertSchemaStateSet(['alias' => 'mecz-otwarcia'])
+            ->callAction('create')
+            ->assertHasFormErrors(['alias' => 'unique']);
+
+        $this->assertDatabaseCount('articles', 1);
+    }
 }

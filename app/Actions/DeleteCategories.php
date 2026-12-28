@@ -12,8 +12,8 @@ use RuntimeException;
 class DeleteCategories
 {
     /**
-     * Deletes the categories only if none of them is the default category
-     * or has subcategories; otherwise nothing is deleted.
+     * Deletes the categories only if none of them is the default category,
+     * has subcategories or contains articles; otherwise nothing is deleted.
      *
      * @param  list<int>  $categoryIds
      */
@@ -30,12 +30,6 @@ class DeleteCategories
                 Gate::authorize('delete', $category);
             }
 
-            /**
-             * Deletes the categories only if none of them is the default category,
-             * has subcategories or contains articles; otherwise nothing is deleted.
-             *
-             * @param  list<int>  $categoryIds
-             */
             $hasProtectedCategory = $categories->contains('is_default', true)
                 || Category::query()->whereIn('parent_id', $categories->modelKeys())->exists()
                 || Article::query()->whereIn('category_id', $categories->modelKeys())->exists();
