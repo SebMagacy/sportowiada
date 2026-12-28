@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\RichContent\ReadMoreBlock;
+use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -42,8 +43,12 @@ class ReadMoreBlockTest extends TestCase
         $this->assertFalse(ReadMoreBlock::isEmpty('<p>Treść</p>'.self::SEPARATOR));
     }
 
-    public function test_separator_renders_nothing_on_site(): void
+    public function test_separator_is_absent_from_rendered_article(): void
     {
-        $this->assertSame('', ReadMoreBlock::toHtml([], []));
+        $html = RichContentRenderer::make('<p>Wstęp</p>'.self::SEPARATOR.'<p>Reszta</p>')
+            ->customBlocks([ReadMoreBlock::class])
+            ->toHtml();
+
+        $this->assertSame('<p>Wstęp</p><p>Reszta</p>', $html);
     }
 }

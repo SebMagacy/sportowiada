@@ -1,6 +1,6 @@
 # Pułapki i odrzucone rozwiązania
 
-Zweryfikowano: 2026-12-06 @ f38f634
+Zweryfikowano: 2026-12-28 @ 3ff3cde + #86
 
 Format: „Nie rób X, bo Y (źródło)”.
 
@@ -14,3 +14,4 @@ Format: „Nie rób X, bo Y (źródło)”.
 - Nie oceniaj zmian w CSS bez świeżego builda Vite. Nieaktualny build już dawał fałszywe wyniki. (`docs/00-kontekst-projektu.md` §8)
 - Ostrzeżenie edytora `css(unknownAtRules)` przy składni Tailwind nie oznacza błędu aplikacji. (`docs/00-kontekst-projektu.md` §8)
 - Nie wdrażaj encji z #43 (`Project`, drużyny) bez decyzji w issue. To plan, nie zakres bieżący. (#25, #43)
+- Nie porównuj dat z `DateTimePicker` przez `after(fn (Get $get) => $get(…))`. `$get()` zwraca UTC, a walidowana wartość jest w `Europe/Warsaw`. Podaj nazwę pola: `after('publish_up')`. (`ArticleResource.php`, #86, rozdz. 63)

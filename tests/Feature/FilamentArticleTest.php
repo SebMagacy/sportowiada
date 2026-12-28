@@ -90,6 +90,7 @@ class FilamentArticleTest extends TestCase
         return [
             'two separators' => ['<p>A</p>'.self::SEPARATOR.'<p>B</p>'.self::SEPARATOR],
             'separator only' => [self::SEPARATOR],
+            'nested separator' => ['<blockquote><p>A</p>'.self::SEPARATOR.'</blockquote><p>B</p>'],
         ];
     }
 
@@ -113,6 +114,9 @@ class FilamentArticleTest extends TestCase
 
         Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
             ->fillForm(['publish_up' => '2027-01-10 09:00:00', 'publish_down' => '2027-01-10 08:00:00'])
+            ->callAction('save')
+            ->assertHasFormErrors(['publish_down'])
+            ->fillForm(['publish_down' => '2027-01-10 09:00:00'])
             ->callAction('save')
             ->assertHasFormErrors(['publish_down'])
             ->fillForm(['publish_down' => '2027-01-11 09:00:00'])

@@ -43,5 +43,6 @@ return [
         'publication_state' => 'Veröffentlichungsstatus',
     ],
     'read_more_limit' => 'Der Inhalt darf höchstens einen „Weiterlesen“-Trenner enthalten.',
+    'read_more_top_level' => 'Der „Weiterlesen“-Trenner darf nicht innerhalb eines Zitats, einer Liste oder einer Tabelle stehen. Setzen Sie ihn zwischen Absätze.',
     'publish_down_after' => 'Das Veröffentlichungsende muss nach dem Beginn liegen.',
 ];

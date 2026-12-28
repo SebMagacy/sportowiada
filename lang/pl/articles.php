@@ -43,5 +43,6 @@ return [
         'publication_state' => 'Stan publikacji',
     ],
     'read_more_limit' => 'Treść może zawierać najwyżej jeden separator „Czytaj więcej”.',
+    'read_more_top_level' => 'Separator „Czytaj więcej” nie może znajdować się wewnątrz cytatu, listy ani tabeli. Umieść go między akapitami.',
     'publish_down_after' => 'Koniec publikacji musi być późniejszy niż jej początek.',
 ];

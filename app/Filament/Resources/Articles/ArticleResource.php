@@ -28,7 +28,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
-use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -96,8 +95,16 @@ class ArticleResource extends Resource
                                                 return;
                                             }
 
-                                            if (ReadMoreBlock::countIn($value) > 1) {
+                                            $separatorCount = ReadMoreBlock::countIn($value);
+
+                                            if ($separatorCount > 1) {
                                                 $fail(__('articles.read_more_limit'));
+
+                                                return;
+                                            }
+
+                                            if ($separatorCount === 1 && ReadMoreBlock::introFrom($value) === null) {
+                                                $fail(__('articles.read_more_top_level'));
                                             }
                                         },
                                     ])
@@ -138,7 +145,7 @@ class ArticleResource extends Resource
                                 DateTimePicker::make('publish_down')
                                     ->label(__('articles.fields.publish_down'))
                                     ->seconds(false)
-                                    ->after(fn (Get $get): ?string => $get('publish_up'))
+                                    ->after('publish_up')
                                     ->validationMessages(['after' => __('articles.publish_down_after')]),
                                 AuthorsSection::make()
                                     ->columnSpanFull(),

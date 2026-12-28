@@ -4,7 +4,7 @@
 
 Tworzenie i publikowanie artykułów w panelu, wzorowane na Joomla. Zakres, kryteria i decyzje opisuje [#86](https://github.com/SebMagacy/sportowiada/issues/86), a zasady architektury [`architektura.md`](architektura.md). Artykuły korzystają z kategorii (rozdz. 61) i wspólnego pola aliasu (rozdz. 62).
 
-Stan: kroki 1–11 wykonane. Etap nie jest zamknięty, zobacz „Pozostało”.
+Stan: kroki 1–12 wykonane. Etap nie jest zamknięty, zobacz „Pozostało”.
 
 ## Kroki
 
@@ -20,7 +20,8 @@ Stan: kroki 1–11 wykonane. Etap nie jest zamknięty, zobacz „Pozostało”.
 | 8 | Formularz z zakładkami „Treść” i „Publikacja” | `0aab1ee` |
 | 9 | Lista ze stanem publikacji i wyróżnieniem | `132992f` |
 | 10 | Filtry i widok pustej listy | `1a698be` |
-| 11 | Uzupełnienie testów dostępu i aliasu, PHPDoc, baza wiedzy | commit z tym rozdziałem |
+| 11 | Uzupełnienie testów dostępu i aliasu, PHPDoc, baza wiedzy | `3ff3cde` |
+| 12 | Poprawki po przeglądzie: poziom separatora, porównanie dat, testy | — |
 
 ## 1. Enumy
 
@@ -65,9 +66,9 @@ W `phpstan.neon` włączono `parseModelCastsMethod`, żeby PHPStan odczytywał t
 [`ReadMoreBlock`](../app/Filament/RichContent/ReadMoreBlock.php) to własny blok edytora Filamenta, bez rozszerzenia TipTap. Linię poziomą odrzucono, bo służy też jako zwykły rozdzielacz.
 
 - `countIn()` liczy separatory, także zagnieżdżone.
-- `introFrom()` zwraca treść przed pierwszym separatorem albo `null`.
+- `introFrom()` zwraca treść przed pierwszym separatorem na głównym poziomie albo `null`.
 - `isEmpty()` sprawdza, czy treść ma jakikolwiek tekst, z pominięciem separatorów.
-- `toHtml()` zwraca pusty tekst, więc separator nie trafia do HTML artykułu.
+- `toHtml()` zwraca pusty tekst. Separator znika z HTML artykułu tylko wtedy, gdy blok jest zarejestrowany: `RichContentRenderer::make($content)->customBlocks([ReadMoreBlock::class])->toHtml()`. Bez rejestracji w wyniku zostaje pusty `<div>`.
 
 Model udostępnia `hasReadMore()` i `introContent()`. Bez separatora wprowadzeniem jest cała treść. Wynik `introContent()` jest w formacie edytora i przed wyświetleniem trzeba go przepuścić przez `RichContentRenderer::toHtml()`.
 
@@ -103,7 +104,7 @@ Redaktor potrzebuje obu ról: `panel_user` daje dostęp do panelu, `editor` do t
 - „Treść”: edytor po lewej, a po prawej status, kategoria, wyróżnienie i język. Domyślna kategoria to „Bez kategorii”, a lista kategorii pokazuje ścieżki w kolejności drzewa.
 - „Publikacja”: początek i koniec publikacji oraz `AuthorsSection`.
 
-Walidacja treści odrzuca brak tekstu (puste akapity, sam separator) i więcej niż jeden separator. Koniec publikacji musi być późniejszy niż początek. Dodawanie obrazów w edytorze jest wyłączone (`attachFiles`), zdjęcia obejmuje #103.
+Walidacja treści odrzuca brak tekstu (puste akapity, sam separator), więcej niż jeden separator oraz separator wewnątrz cytatu, listy lub tabeli. Koniec publikacji musi być późniejszy niż początek, równe daty są odrzucane. Dodawanie obrazów w edytorze jest wyłączone (`attachFiles`), zdjęcia obejmuje #103.
 
 W tym kroku metody `ReadMoreBlock` zaczęły przyjmować także tablicę, bo edytor przekazuje do walidacji treść w tej postaci.
 
@@ -133,25 +134,34 @@ Przegląd kryteriów #86 wykazał przypadki bez testu. Dodano sprawdzenia:
 
 Testy przeszły bez zmian w działaniu aplikacji. W `DeleteCategories` poprawiono tylko położenie PHPDoc.
 
+## 12. Poprawki po przeglądzie
+
+- **Separator tylko na głównym poziomie.** Edytor pozwala wstawić blok do cytatu, listy i tabeli. `hasReadMore()` zwracało wtedy `true`, a `introContent()` całą treść. Formularz odrzuca teraz taki zapis (`articles.read_more_top_level`).
+- **Porównanie dat.** `after()` z domknięciem `$get('publish_up')` porównywało początek w UTC z końcem w czasie warszawskim. Formularz przyjmował przez to daty równe oraz koniec wcześniejszy od początku o niecałą godzinę zimą i niecałe dwie latem. `after('publish_up')` porównuje oba pola w tej samej postaci. Pusty początek nadal jest dozwolony.
+- **Testy:** zagnieżdżony separator, równe daty, HTML artykułu z `RichContentRenderer` oraz edycja i usuwanie artykułu przez Redaktora.
+
+Do #46 odłożono rejestrację bloku w modelu (`HasRichContent`), oparcie `hasReadMore()` na `introFrom()` i puste wprowadzenie, gdy separator otwiera treść.
+
 ## Weryfikacja
 
-Testy uruchomił asystent 2026-12-28. `FilamentEditorAccessTest`, `FilamentArticleTest`, `FilamentCategoryTest` i PHPStan po kroku 11, pozostałe na `1a698be`:
+Testy uruchomił asystent 2026-12-28 po kroku 12:
 
 | Sprawdzenie | Zakres | Wynik |
 | --- | --- | --- |
 | `ArticleTest` | wartości domyślne, stany, klucz obcy, wprowadzenie | 10 zaliczonych |
 | `ReadMoreBlockTest` | liczenie, wprowadzenie, pusta treść, HTML | 7 zaliczonych |
 | `EditorRoleSeederTest` | uprawnienia i ponowne uruchomienie | 2 zaliczone |
-| `FilamentEditorAccessTest` | Redaktor: treści i pomoc tak, pozostałe zasoby 403; sam `editor` 403 | 3 zaliczone |
-| `FilamentArticleTest` | dostęp, formularz, alias, lista, filtry, pusty widok | 16 zaliczonych |
+| `FilamentEditorAccessTest` | Redaktor: treści (także edycja i usuwanie artykułu) i pomoc tak, pozostałe zasoby 403; sam `editor` 403 | 4 zaliczone |
+| `FilamentArticleTest` | dostęp, formularz, alias, lista, filtry, pusty widok | 17 zaliczonych |
 | `FilamentCategoryTest` | blokada usuwania, czas warszawski | 16 zaliczonych |
 | `RecordFormToolbarTest` | pasek akcji, także w artykułach | 13 zaliczonych |
 | `TranslationFilesTest` | zgodność kluczy PL/EN/DE | 2 zaliczone |
-| PHPStan | `app` | bez błędów |
+| Pint, PHPStan | zmienione pliki, `app` | bez błędów |
 
-Krok 10 Sebastian potwierdził 2026-12-28 po sprawdzeniu w przeglądarce. Wyników sprawdzeń w przeglądarce dla kroków 1–9 ten rozdział nie zawiera.
+### Testy manualne w przeglądarce
+
+Testy funkcjonalne przeprowadził osobiście Sebastian na kodzie po kroku 12 i potwierdził ich wynik 2026-12-28: wszystkie 8 etapów zaliczone. Zakres objął funkcje #86 razem z poprawkami kroku 12, czyli położeniem separatora „Czytaj więcej” i porównaniem dat publikacji.
 
 ## Pozostało
 
-- Porównanie z każdym kryterium akceptacji #86.
-- Pełny zestaw testów w GitHub Actions (`tests-trial.yml`) na gałęzi `86-artykuly`.
+- Pełny zestaw testów w GitHub Actions (`tests-trial.yml`) na gałęzi `86-artykuly`. To jedyne otwarte wymaganie z kryteriów akceptacji.

@@ -27,7 +27,8 @@ class ReadMoreBlock extends RichContentCustomBlock
     }
 
     /**
-     * The separator is invisible on the public site.
+     * The separator is invisible on the public site. The renderer calls this method
+     * only for blocks registered with RichContentRenderer::customBlocks().
      *
      * @param  array<string, mixed>  $config
      * @param  array<string, mixed>  $data
@@ -38,7 +39,7 @@ class ReadMoreBlock extends RichContentCustomBlock
     }
 
     /**
-     * Number of separators anywhere in the content.
+     * Number of separators anywhere in the content, also nested ones, which the article form rejects.
      */
     public static function countIn(string|array|null $content): int
     {
@@ -46,7 +47,7 @@ class ReadMoreBlock extends RichContentCustomBlock
     }
 
     /**
-     * Content before the first separator in editor format, or null without a separator.
+     * Content before the first top-level separator in editor format, or null without one.
      * The result must still be rendered with RichContentRenderer::toHtml() before display.
      */
     public static function introFrom(string|array|null $content): ?string

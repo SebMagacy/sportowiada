@@ -43,5 +43,6 @@ return [
         'publication_state' => 'Publication state',
     ],
     'read_more_limit' => 'The content may contain at most one "Read more" separator.',
+    'read_more_top_level' => 'The "Read more" separator cannot be placed inside a quote, list or table. Place it between paragraphs.',
     'publish_down_after' => 'The publication end must be later than its start.',
 ];
