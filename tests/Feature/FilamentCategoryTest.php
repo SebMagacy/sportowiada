@@ -6,6 +6,7 @@ use App\Filament\Resources\Categories\CategoryResource;
 use App\Filament\Resources\Categories\Pages\CreateCategory;
 use App\Filament\Resources\Categories\Pages\EditCategory;
 use App\Filament\Resources\Categories\Pages\ListCategories;
+use App\Models\Article;
 use App\Models\Category;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
@@ -111,6 +112,16 @@ class FilamentCategoryTest extends TestCase
             ->sortTable('id', 'desc')
             ->assertCanSeeTableRecords([$second, $first], inOrder: true)
             ->assertSeeText('Ewa Adamska');
+    }
+
+    public function test_list_shows_dates_in_warsaw_time(): void
+    {
+        $this->signInAdmin();
+        Category::factory()->create(['updated_at' => '2026-07-01 22:30:00']);
+
+        Livewire::test(ListCategories::class)
+            ->assertSeeText('00:30:00')
+            ->assertDontSeeText('22:30:00');
     }
 
     public function test_list_offers_agreed_page_sizes(): void
@@ -229,15 +240,17 @@ class FilamentCategoryTest extends TestCase
         $this->assertModelExists($remaining);
     }
 
-    public function test_bulk_delete_with_default_or_parent_category_deletes_nothing(): void
+    public function test_bulk_delete_with_protected_category_deletes_nothing(): void
     {
         $this->signInAdmin();
         $default = Category::query()->where('is_default', true)->sole();
         $parent = Category::factory()->create();
         Category::factory()->childOf($parent)->create();
+        $withArticle = Category::factory()->create();
+        Article::factory()->for($withArticle)->create();
         $leaf = Category::factory()->create();
 
-        foreach ([$default, $parent] as $protected) {
+        foreach ([$default, $parent, $withArticle] as $protected) {
             Livewire::test(ListCategories::class)
                 ->selectTableRecords([$leaf->id, $protected->id])
                 ->callAction(TestAction::make('delete')->table()->bulk())

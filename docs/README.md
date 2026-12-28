@@ -17,6 +17,7 @@ Aktualny stan projektu w skrócie: [baza wiedzy `.ai/knowledge/`](../.ai/knowled
 3. [Konfiguracja połączenia z MySQL](03-konfiguracja-mysql.md)
 4. [Osobny użytkownik bazy i pierwsze migracje](04-uzytkownik-bazy-i-migracje.md)
 5. [Konfiguracja domeny lokalnej](05-konfiguracja-domeny-lokalnej.md)
+   - [Odtworzenie projektu na Windows z WampServer](srodowisko-windows-wampserver.md) — historyczny zapis konfiguracji i działania panelu; pełny zestaw testów miał jedno niepowodzenie.
 6. [Trasa i widok strony głównej](06-trasa-i-widok-strony-glownej.md)
 7. [JavaScript, Vite i Vue na stronie publicznej](07-javascript-vite-vue-strona-publiczna.md)
 8. [Układ panelu administratora](08-uklad-panelu-administratora.md)
@@ -75,3 +76,4 @@ Aktualny stan projektu w skrócie: [baza wiedzy `.ai/knowledge/`](../.ai/knowled
 - [60. Zakres pierwszej wersji — issue #42](60-zakres-pierwszej-wersji.md)
 - [61. Katalog kategorii artykułów — issue #85](61-kategorie-artykulow.md)
 - [62. Wspólne pole aliasu w formularzach panelu — issue #100](62-wspolne-pole-aliasu.md)
+- [63. Artykuły i publikacja — issue #86](63-artykuly-i-publikacja.md)

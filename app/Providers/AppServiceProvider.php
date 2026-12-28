@@ -6,6 +6,7 @@ use App\Filament\Auth\LoginResponse;
 use App\Filament\Auth\RegistrationResponse;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse as LoginResponseContract;
 use Filament\Auth\Http\Responses\Contracts\RegistrationResponse as RegistrationResponseContract;
+use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -32,5 +33,7 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(
             fn (): Password => Password::min(15)->uncompromised(),
         );
+
+        FilamentTimezone::set('Europe/Warsaw');
     }
 }

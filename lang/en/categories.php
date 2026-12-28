@@ -12,5 +12,5 @@ return [
     'author' => 'Author',
     'updated_at' => 'Modified',
     'bulk_delete_blocked_title' => 'The selected categories cannot be deleted',
-    'bulk_delete_blocked_body' => 'The default category and categories with subcategories cannot be deleted. No category was deleted.',
+    'bulk_delete_blocked_body' => 'The default category, categories with subcategories and categories containing articles cannot be deleted. No category was deleted.',
 ];

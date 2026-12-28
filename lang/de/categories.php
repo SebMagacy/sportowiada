@@ -12,5 +12,5 @@ return [
     'author' => 'Autor',
     'updated_at' => 'Geändert am',
     'bulk_delete_blocked_title' => 'Die ausgewählten Kategorien können nicht gelöscht werden',
-    'bulk_delete_blocked_body' => 'Die Standardkategorie und Kategorien mit Unterkategorien können nicht gelöscht werden. Es wurde keine Kategorie gelöscht.',
+    'bulk_delete_blocked_body' => 'Die Standardkategorie, Kategorien mit Unterkategorien und Kategorien mit Artikeln können nicht gelöscht werden. Es wurde keine Kategorie gelöscht.',
 ];

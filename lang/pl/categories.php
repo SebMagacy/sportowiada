@@ -12,5 +12,5 @@ return [
     'author' => 'Autor',
     'updated_at' => 'Data modyfikacji',
     'bulk_delete_blocked_title' => 'Nie można usunąć zaznaczonych kategorii',
-    'bulk_delete_blocked_body' => 'Kategorii domyślnej ani kategorii mających podkategorie nie można usunąć. Nie usunięto żadnej kategorii.',
+    'bulk_delete_blocked_body' => 'Kategorii domyślnej, kategorii mających podkategorie ani kategorii zawierających artykuły nie można usunąć. Nie usunięto żadnej kategorii.',
 ];

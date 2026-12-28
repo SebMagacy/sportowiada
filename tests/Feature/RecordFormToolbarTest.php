@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Articles\ArticleResource;
+use App\Filament\Resources\Articles\Pages\CreateArticle;
+use App\Filament\Resources\Articles\Pages\EditArticle;
 use App\Filament\Resources\Categories\CategoryResource;
 use App\Filament\Resources\Categories\Pages\CreateCategory;
 use App\Filament\Resources\Categories\Pages\EditCategory;
@@ -17,6 +20,7 @@ use App\Filament\Resources\Roles\RoleResource;
 use App\Filament\Resources\Seasons\Pages\CreateSeason;
 use App\Filament\Resources\Seasons\Pages\EditSeason;
 use App\Filament\Resources\Seasons\SeasonResource;
+use App\Models\Article;
 use App\Models\Category;
 use App\Models\Discipline;
 use App\Models\League;
@@ -64,6 +68,7 @@ class RecordFormToolbarTest extends TestCase
             'leagues' => [CreateLeague::class, LeagueResource::class],
             'seasons' => [CreateSeason::class, SeasonResource::class],
             'categories' => [CreateCategory::class, CategoryResource::class],
+            'articles' => [CreateArticle::class, ArticleResource::class],
         ];
     }
 
@@ -95,6 +100,7 @@ class RecordFormToolbarTest extends TestCase
             'leagues' => [EditLeague::class, LeagueResource::class, League::class],
             'seasons' => [EditSeason::class, SeasonResource::class, Season::class],
             'categories' => [EditCategory::class, CategoryResource::class, Category::class],
+            'articles' => [EditArticle::class, ArticleResource::class, Article::class],
         ];
     }
 
