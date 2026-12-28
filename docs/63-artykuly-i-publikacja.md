@@ -4,7 +4,7 @@
 
 Tworzenie i publikowanie artykułów w panelu, wzorowane na Joomla. Zakres, kryteria i decyzje opisuje [#86](https://github.com/SebMagacy/sportowiada/issues/86), a zasady architektury [`architektura.md`](architektura.md). Artykuły korzystają z kategorii (rozdz. 61) i wspólnego pola aliasu (rozdz. 62).
 
-Stan: kroki 1–12 wykonane. Etap nie jest zamknięty, zobacz „Pozostało”.
+Stan: kroki 1–12 wykonane, wszystkie kryteria akceptacji #86 potwierdzone.
 
 ## Kroki
 
@@ -21,7 +21,7 @@ Stan: kroki 1–12 wykonane. Etap nie jest zamknięty, zobacz „Pozostało”.
 | 9 | Lista ze stanem publikacji i wyróżnieniem | `132992f` |
 | 10 | Filtry i widok pustej listy | `1a698be` |
 | 11 | Uzupełnienie testów dostępu i aliasu, PHPDoc, baza wiedzy | `3ff3cde` |
-| 12 | Poprawki po przeglądzie: poziom separatora, porównanie dat, testy | — |
+| 12 | Poprawki po przeglądzie: poziom separatora, porównanie dat, testy | `f48ea06` |
 
 ## 1. Enumy
 
@@ -157,11 +157,8 @@ Testy uruchomił asystent 2026-12-28 po kroku 12:
 | `RecordFormToolbarTest` | pasek akcji, także w artykułach | 13 zaliczonych |
 | `TranslationFilesTest` | zgodność kluczy PL/EN/DE | 2 zaliczone |
 | Pint, PHPStan | zmienione pliki, `app` | bez błędów |
+| Pełny zestaw w GitHub Actions | `tests-trial`, gałąź `86-artykuly`, `f48ea06`, [uruchomienie 52300653312](https://github.com/SebMagacy/sportowiada/actions/runs/52300653312) | 399 zaliczonych, 2 pominięte |
 
 ### Testy manualne w przeglądarce
 
 Testy funkcjonalne przeprowadził osobiście Sebastian na kodzie po kroku 12 i potwierdził ich wynik 2026-12-28: wszystkie 8 etapów zaliczone. Zakres objął funkcje #86 razem z poprawkami kroku 12, czyli położeniem separatora „Czytaj więcej” i porównaniem dat publikacji.
-
-## Pozostało
-
-- Pełny zestaw testów w GitHub Actions (`tests-trial.yml`) na gałęzi `86-artykuly`. To jedyne otwarte wymaganie z kryteriów akceptacji.
