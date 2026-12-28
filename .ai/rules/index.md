@@ -4,6 +4,7 @@ Przed planowaniem lub edycją przeczytaj wszystkie reguły, których globy pasuj
 
 | Applies to | Rule file |
 | --- | --- |
+| **/* | .ai/rules/rozpoczynanie-czatu.md |
 | **/* | .ai/rules/dokumentowanie-krokow.md |
 | **/* | .ai/rules/praca-z-issue.md |
 | app/Http/Controllers/** | .ai/rules/controllers.md |
