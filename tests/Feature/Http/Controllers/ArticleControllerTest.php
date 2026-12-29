@@ -60,4 +60,40 @@ class ArticleControllerTest extends TestCase
     {
         $this->get(route('articles.show', 'nie-istnieje'))->assertNotFound();
     }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    #[DataProvider('hiddenArticles')]
+    public function test_list_omits_hidden_article(array $attributes): void
+    {
+        $this->travelTo('2027-01-10 09:00:00');
+        $visible = Article::factory()->published()->create();
+        $hidden = Article::factory()->published()->create($attributes);
+
+        $this->get(route('articles.index'))
+            ->assertOk()
+            ->assertSee($visible->title)
+            ->assertDontSee($hidden->title);
+    }
+
+    public function test_list_shows_12_latest_articles_and_the_rest_on_the_next_page(): void
+    {
+        $this->freezeSecond();
+        $newestFirst = Article::factory()->published()->count(13)->create()->modelKeys();
+        rsort($newestFirst);
+
+        $firstPage = $this->get(route('articles.index'))->assertOk()->viewData('articles');
+        $secondPage = $this->get(route('articles.index', ['page' => 2]))->assertOk()->viewData('articles');
+
+        $this->assertSame(array_slice($newestFirst, 0, 12), $firstPage->modelKeys());
+        $this->assertSame(array_slice($newestFirst, 12), $secondPage->modelKeys());
+    }
+
+    public function test_empty_list_shows_message(): void
+    {
+        $this->get(route('articles.index'))
+            ->assertOk()
+            ->assertSee(__('site.articles_empty'));
+    }
 }

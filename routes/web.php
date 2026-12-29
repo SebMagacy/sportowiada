@@ -11,6 +11,7 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('/artykuly/{alias}', [ArticleController::class, 'show'])->name('articles.show');
+Route::get('/artykuly', [ArticleController::class, 'index'])->name('articles.index');
 
 Route::post('/logout', [LogoutController::class, 'destroy'])
     ->middleware('auth')
