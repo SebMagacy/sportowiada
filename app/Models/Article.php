@@ -16,14 +16,19 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
-#[Fillable(['category_id', 'title', 'alias', 'content', 'status', 'featured', 'publish_up', 'publish_down', 'language'])]
-class Article extends Model
+#[Fillable(['category_id', 'title', 'alias', 'content', 'images', 'status', 'featured', 'publish_up', 'publish_down', 'language'])]
+class Article extends Model implements HasMedia
 {
     use HasAuthors;
 
     /** @use HasFactory<ArticleFactory> */
     use HasFactory;
+
+    use InteractsWithMedia;
 
     /**
      * @var array<string, mixed>
@@ -41,12 +46,22 @@ class Article extends Model
     {
         return [
             'category_id' => 'integer',
+            'images' => 'array',
             'status' => ArticleStatus::class,
             'featured' => 'boolean',
             'publish_up' => 'datetime',
             'publish_down' => 'datetime',
             'language' => ContentLanguage::class,
         ];
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('intro_image')
+            ->singleFile();
+
+        $this->addMediaCollection('full_image')
+            ->singleFile();
     }
 
     /**
@@ -68,6 +83,29 @@ class Article extends Model
     public function introContent(): string
     {
         return ReadMoreBlock::introFrom($this->content) ?? $this->content;
+    }
+
+    /**
+     * Image for the full article view: the full image, the intro image without one.
+     */
+    public function fullImage(): ?Media
+    {
+        return $this->getFirstMedia('full_image') ?? $this->getFirstMedia('intro_image');
+    }
+
+    /**
+     * Texts of the given image, chosen by its collection, never taken from the other image.
+     *
+     * @return array{alt: ?string, caption: ?string}
+     */
+    public function imageText(Media $image): array
+    {
+        $prefix = $image->collection_name === 'full_image' ? 'full' : 'intro';
+
+        return [
+            'alt' => $this->images["{$prefix}_alt"] ?? null,
+            'caption' => $this->images["{$prefix}_caption"] ?? null,
+        ];
     }
 
     /**

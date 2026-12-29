@@ -29,6 +29,7 @@ return [
 
     'tabs' => [
         'content' => 'Inhalt',
+        'images' => 'Bilder und Links',
         'publishing' => 'Veröffentlichung',
     ],
     'fields' => [
@@ -41,6 +42,15 @@ return [
         'publish_up' => 'Veröffentlichen ab',
         'publish_down' => 'Veröffentlichen bis',
         'publication_state' => 'Veröffentlichungsstatus',
+    ],
+    'images' => [
+        'intro' => 'Einleitungsbild',
+        'full' => 'Bild des vollständigen Beitrags',
+        'file' => 'Bild',
+        'alt' => 'Alternativtext',
+        'caption' => 'Bildunterschrift',
+        'type_not_allowed' => 'Nicht unterstütztes Dateiformat',
+        'allowed_types' => 'Zulässige Formate sind JPG, PNG und WebP.',
     ],
     'read_more_limit' => 'Der Inhalt darf höchstens einen „Weiterlesen“-Trenner enthalten.',
     'read_more_top_level' => 'Der „Weiterlesen“-Trenner darf nicht innerhalb eines Zitats, einer Liste oder einer Tabelle stehen. Setzen Sie ihn zwischen Absätze.',
