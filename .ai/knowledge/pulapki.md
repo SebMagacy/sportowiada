@@ -1,6 +1,6 @@
 # Pułapki i odrzucone rozwiązania
 
-Zweryfikowano: 2026-12-29 @ f966b80 + #106
+Zweryfikowano: 2026-12-29 @ 83ac621 + #109
 
 Format: „Nie rób X, bo Y (źródło)”.
 
@@ -17,4 +17,4 @@ Format: „Nie rób X, bo Y (źródło)”.
 - Nie porównuj dat z `DateTimePicker` przez `after(fn (Get $get) => $get(…))`. `$get()` zwraca UTC, a walidowana wartość jest w `Europe/Warsaw`. Podaj nazwę pola: `after('publish_up')`. (`ArticleResource.php`, #86, rozdz. 63)
 - Nie szukaj w formularzu przyczyny „Przesyłanie nie powiodło się” przed sprawdzeniem `upload_max_filesize` w PHP-FPM. Domyślne 2 MB odrzuca plik przed walidacją (odpowiedź `422`), a testy tego nie wykrywają. Potrzebne 5 MB. (#103, rozdz. 64)
 - Po aktualizacji Filamenta sprawdź komunikat o formacie zdjęcia. `imageSection()` podmienia napisy FilePond przez wewnętrzną nazwę `pond`. (`ArticleResource.php`, #103, rozdz. 64)
-- Nie uruchamiaj testów po `config:cache` lub `optimize` bez `php artisan config:clear`. Cache pomija ustawienia PHPUnit, więc testy łączą się z lokalną bazą `sportowiada`, a `RefreshDatabase` może ją wyczyścić. Sprawdź: nie istnieje `bootstrap/cache/config.php`. (próba w #106)
+- Po `config:cache` lub `optimize` uruchom `php artisan config:clear` przed testami. Cache pomija ustawienia PHPUnit. `Tests\TestCase` przerywa wtedy testy przed traitami bazy, ale zapytania ze startu providerów trafiłyby do lokalnej bazy. Nie omijaj tego zabezpieczenia. (srodowisko.md, #106, #109)
