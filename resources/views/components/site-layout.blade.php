@@ -21,7 +21,8 @@
         class="border-b border-zinc-800 **:focus-visible:rounded-sm **:focus-visible:outline-2 **:focus-visible:outline-offset-4 **:focus-visible:outline-amber-400">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-4">
             <nav aria-label="{{ __('site.navigation') }}" class="flex flex-wrap items-center gap-x-6 gap-y-2">
-                <a href="{{ route('home') }}" class="text-xl font-semibold">Sportowiada</a>
+                <a href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif
+                    class="text-xl font-semibold underline-offset-8 hover:underline aria-[current=page]:underline aria-[current=page]:decoration-2">Sportowiada</a>
                 <a href="{{ route('articles.index') }}" @if (request()->routeIs('articles.*')) aria-current="page" @endif
                     class="underline-offset-8 hover:underline aria-[current=page]:font-semibold aria-[current=page]:underline aria-[current=page]:decoration-2">{{ __('articles.title') }}</a>
             </nav>

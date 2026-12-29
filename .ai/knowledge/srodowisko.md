@@ -1,6 +1,6 @@
 # Środowisko
 
-Zweryfikowano: 2026-12-29 @ 83ac621 + #109 (część)
+Zweryfikowano: 2026-12-29 @ 83ac621 + #109, #46 (część)
 
 ## Lokalnie
 
@@ -29,5 +29,5 @@ Zweryfikowano: 2026-12-29 @ 83ac621 + #109 (część)
 
 ## Frontend
 
-- Wejścia Vite: `resources/css/app.css`, `resources/js/app.js`, motyw panelu. Brak zmian w UI: `npm run build`. (`vite.config.js`, rozdz. 46)
-- Strona publiczna: Vue 3. (`package.json`, rozdz. 07)
+- Wejścia Vite: `resources/css/app.css`, motyw panelu. Brak zmian w UI: `npm run build`. (`vite.config.js`, rozdz. 46)
+- Strona publiczna: Blade w `<x-site-layout>`, treść w `prose`, bez JS. (#46)
