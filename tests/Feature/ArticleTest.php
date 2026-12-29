@@ -11,7 +11,10 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Tests\TestCase;
 
 class ArticleTest extends TestCase
@@ -99,5 +102,81 @@ class ArticleTest extends TestCase
         $this->assertSame('<p>Wstęp</p>', $split->introContent());
         $this->assertFalse($whole->hasReadMore());
         $this->assertSame('<p>Treść</p>', $whole->introContent());
+    }
+
+    public function test_article_without_images_has_no_full_image(): void
+    {
+        $article = Article::factory()->create()->refresh();
+
+        $this->assertNull($article->images);
+        $this->assertNull($article->fullImage());
+    }
+
+    public function test_full_image_falls_back_to_intro_image_with_its_own_texts(): void
+    {
+        Storage::fake('public');
+        $article = Article::factory()->create(['images' => [
+            'intro_alt' => 'Intro alt',
+            'intro_caption' => 'Intro caption',
+        ]])->refresh();
+        $intro = $this->addImage($article, 'intro_image');
+
+        $image = $article->fullImage();
+
+        $this->assertTrue($intro->is($image));
+        $this->assertSame(['alt' => 'Intro alt', 'caption' => 'Intro caption'], $article->imageText($image));
+    }
+
+    public function test_full_image_without_caption_does_not_use_intro_caption(): void
+    {
+        Storage::fake('public');
+        $article = Article::factory()->create(['images' => [
+            'intro_alt' => 'Intro alt',
+            'intro_caption' => 'Intro caption',
+            'full_alt' => 'Full alt',
+        ]])->refresh();
+        $intro = $this->addImage($article, 'intro_image');
+        $full = $this->addImage($article, 'full_image');
+
+        $image = $article->fullImage();
+
+        $this->assertTrue($full->is($image));
+        $this->assertSame(['alt' => 'Full alt', 'caption' => null], $article->imageText($image));
+        $this->assertSame(['alt' => 'Intro alt', 'caption' => 'Intro caption'], $article->imageText($intro));
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function imageCollections(): array
+    {
+        return [
+            'intro image' => ['intro_image', 'full_image'],
+            'full image' => ['full_image', 'intro_image'],
+        ];
+    }
+
+    #[DataProvider('imageCollections')]
+    public function test_replacing_one_image_keeps_the_other(string $replacedCollection, string $otherCollection): void
+    {
+        $disk = Storage::fake('public');
+        $article = Article::factory()->create();
+        $old = $this->addImage($article, $replacedCollection);
+        $other = $this->addImage($article, $otherCollection);
+
+        $new = $this->addImage($article, $replacedCollection);
+        $article->refresh();
+
+        $this->assertSame([$new->id], $article->getMedia($replacedCollection)->modelKeys());
+        $this->assertSame([$other->id], $article->getMedia($otherCollection)->modelKeys());
+        $disk->assertMissing($old->getPathRelativeToRoot());
+        $disk->assertExists([$new->getPathRelativeToRoot(), $other->getPathRelativeToRoot()]);
+    }
+
+    private function addImage(Article $article, string $collection): Media
+    {
+        return $article
+            ->addMedia(UploadedFile::fake()->image('photo.jpg'))
+            ->toMediaCollection($collection, 'public');
     }
 }

@@ -29,6 +29,7 @@ return [
 
     'tabs' => [
         'content' => 'Treść',
+        'images' => 'Obrazy i odnośniki',
         'publishing' => 'Publikacja',
     ],
     'fields' => [
@@ -41,6 +42,15 @@ return [
         'publish_up' => 'Publikuj od',
         'publish_down' => 'Publikuj do',
         'publication_state' => 'Stan publikacji',
+    ],
+    'images' => [
+        'intro' => 'Zdjęcie wprowadzenia',
+        'full' => 'Zdjęcie pełnego artykułu',
+        'file' => 'Zdjęcie',
+        'alt' => 'Tekst alternatywny',
+        'caption' => 'Podpis',
+        'type_not_allowed' => 'Nieobsługiwany format pliku',
+        'allowed_types' => 'Dozwolone formaty to JPG, PNG i WebP.',
     ],
     'read_more_limit' => 'Treść może zawierać najwyżej jeden separator „Czytaj więcej”.',
     'read_more_top_level' => 'Separator „Czytaj więcej” nie może znajdować się wewnątrz cytatu, listy ani tabeli. Umieść go między akapitami.',

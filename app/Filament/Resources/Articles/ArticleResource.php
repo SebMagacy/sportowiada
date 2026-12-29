@@ -22,12 +22,15 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -36,6 +39,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Js;
 
 class ArticleResource extends Resource
 {
@@ -136,6 +140,13 @@ class ArticleResource extends Resource
                                 ]),
                             ]),
 
+                        Tab::make(__('articles.tabs.images'))
+                            ->columns(2)
+                            ->schema([
+                                self::imageSection('intro'),
+                                self::imageSection('full'),
+                            ]),
+
                         Tab::make(__('articles.tabs.publishing'))
                             ->columns(2)
                             ->schema([
@@ -152,6 +163,40 @@ class ArticleResource extends Resource
                             ]),
                     ])
                     ->columnSpanFull(),
+            ]);
+    }
+
+    /**
+     * Image of the "{$prefix}_image" media collection with its texts from the "images" column.
+     */
+    private static function imageSection(string $prefix): Section
+    {
+        $labels = Js::from([
+            'labelFileTypeNotAllowed' => __('articles.images.type_not_allowed'),
+            'fileValidateTypeLabelExpectedTypes' => __('articles.images.allowed_types'),
+        ]);
+
+        $textOfImage = fn (?string $state, Get $get): ?string => filled($get("{$prefix}_image")) ? $state : null;
+
+        return Section::make(__("articles.images.{$prefix}"))
+            ->schema([
+                SpatieMediaLibraryFileUpload::make("{$prefix}_image")
+                    ->label(__('articles.images.file'))
+                    ->collection("{$prefix}_image")
+                    ->disk('public')
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                    ->maxSize(5000)
+                    ->imagePreviewHeight('200')
+                    ->extraAlpineAttributes([
+                        'x-init' => "\$watch('pond', (pond) => pond?.setOptions({$labels}))",
+                    ]),
+                TextInput::make("images.{$prefix}_alt")
+                    ->label(__('articles.images.alt'))
+                    ->required(fn (Get $get): bool => filled($get("{$prefix}_image")))
+                    ->dehydrateStateUsing($textOfImage),
+                TextInput::make("images.{$prefix}_caption")
+                    ->label(__('articles.images.caption'))
+                    ->dehydrateStateUsing($textOfImage),
             ]);
     }
 
