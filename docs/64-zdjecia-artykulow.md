@@ -4,7 +4,7 @@
 
 Opcjonalne zdjęcie wprowadzenia i zdjęcie pełnego artykułu, wzorowane na Joomla. Zakres i kryteria opisuje [#103](https://github.com/SebMagacy/sportowiada/issues/103). Pliki obsługuje Spatie Media Library, tak jak ikonę dyscypliny (rozdz. 33). Artykuły opisuje [rozdział 63](63-artykuly-i-publikacja.md).
 
-Stan: wykonane kroki 1–6. Kolejne kroki są planem.
+Stan: wszystkie kroki wykonane, kryteria akceptacji #103 potwierdzone.
 
 ## Decyzje
 
@@ -23,8 +23,8 @@ Stan: wykonane kroki 1–6. Kolejne kroki są planem.
 | 4 | Walidacja i czyszczenie tekstów | wykonany |
 | 5 | Tłumaczenia PL, EN, DE | wykonany w krokach 3 i 4 |
 | 6 | Testy | wykonany |
-| 7 | Kontrola jakości i testy manualne | w toku |
-| 8 | Dokumentacja (uzupełniana na bieżąco) | w toku |
+| 7 | Kontrola jakości i testy manualne | wykonany |
+| 8 | Dokumentacja (uzupełniana na bieżąco) | wykonany |
 
 ## 1. Migracja
 
@@ -77,7 +77,7 @@ Sprawdzono w przeglądarce (Sebastian, 2026-12-29): komunikaty o formacie i rozm
 - **7a. Kontrola automatyczna** (Sebastian, 2026-12-29): Pint i PHPStan bez błędów, 59 testów obszaru zaliczonych (`ArticleTest`, `FilamentArticleTest`, `FilamentEditorAccessTest`, `RecordFormToolbarTest`, `TranslationFilesTest`).
 - **7b. Przeglądarka** (Sebastian, 2026-12-29), 6 z 6 punktów: artykuł tylko ze zdjęciem wprowadzenia, format WebP, etykiety i komunikat o formacie po angielsku i niemiecku, dodanie zdjęcia przez Redaktora, usunięcie artykułu ze zdjęciami.
 - **7c. Przegląd** (Codex, uwagi zweryfikował Claude, 2026-12-29): kod aplikacji bez zmian. Dodano testy przyjmowania PNG, WebP i JPEG 5000 KB oraz podmiany w obu kolekcjach. Wynik (Claude): 63 testy obszaru zaliczone, Pint i PHPStan bez błędów.
-- Otwarte: pełny zestaw testów przed PR.
+- **7d. Pełny zestaw testów** na GitHubie, uruchomienie [52497282258](https://github.com/SebMagacy/sportowiada/actions/runs/52497282258) na `1c51413`: 416 zaliczonych, 2 pominięte. Audyt struktury zaliczony.
 
 ## Znane ograniczenie
 
