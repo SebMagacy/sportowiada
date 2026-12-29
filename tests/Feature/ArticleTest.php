@@ -120,17 +120,30 @@ class ArticleTest extends TestCase
         $category->delete();
     }
 
-    public function test_intro_content_uses_read_more_separator(): void
+    /**
+     * @return array<string, array{string, bool, string}>
+     */
+    public static function introductions(): array
     {
         $separator = '<div data-type="customBlock" data-config="null" data-id="read_more"></div>';
 
-        $split = Article::factory()->make(['content' => '<p>Wstęp</p>'.$separator.'<p>Reszta</p>']);
-        $whole = Article::factory()->make(['content' => '<p>Treść</p>']);
+        return [
+            'text before separator' => ["<p>Wstęp</p>{$separator}<p>Reszta</p>", true, '<p>Wstęp</p>'],
+            'script before separator' => ["<p>Wstęp<script>alert(1)</script></p>{$separator}<p>Reszta</p>", true, '<p>Wstęp</p>'],
+            'separator first' => ["{$separator}<p>Reszta</p>", true, ''],
+            'empty paragraph before separator' => ["<p></p>{$separator}<p>Reszta</p>", true, ''],
+            'no separator' => ['<p>Treść</p>', false, '<p>Treść</p>'],
+            'nested separator' => ["<blockquote><p>A</p>{$separator}</blockquote><p>B</p>", false, '<blockquote><p>A</p></blockquote><p>B</p>'],
+        ];
+    }
 
-        $this->assertTrue($split->hasReadMore());
-        $this->assertSame('<p>Wstęp</p>', $split->introContent());
-        $this->assertFalse($whole->hasReadMore());
-        $this->assertSame('<p>Treść</p>', $whole->introContent());
+    #[DataProvider('introductions')]
+    public function test_introduction_uses_top_level_read_more_separator(string $content, bool $hasReadMore, string $intro): void
+    {
+        $article = Article::factory()->make(['content' => $content]);
+
+        $this->assertSame($hasReadMore, $article->hasReadMore());
+        $this->assertSame($intro, $article->renderIntro());
     }
 
     public function test_rendered_content_is_sanitized_and_has_no_separator(): void

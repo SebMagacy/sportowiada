@@ -12,6 +12,7 @@ use Carbon\CarbonInterface;
 use Database\Factories\ArticleFactory;
 use Filament\Forms\Components\RichEditor\Models\Concerns\InteractsWithRichContent;
 use Filament\Forms\Components\RichEditor\Models\Contracts\HasRichContent;
+use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -83,15 +84,27 @@ class Article extends Model implements HasMedia, HasRichContent
 
     public function hasReadMore(): bool
     {
-        return ReadMoreBlock::countIn($this->content) > 0;
+        return ReadMoreBlock::introFrom($this->content) !== null;
     }
 
     /**
-     * Introduction for article lists: content before the separator, the whole content without one.
+     * Sanitized introduction for article lists: content before the separator,
+     * the whole content without one, an empty string when nothing precedes it.
      */
-    public function introContent(): string
+    public function renderIntro(): string
     {
-        return ReadMoreBlock::introFrom($this->content) ?? $this->content;
+        $intro = ReadMoreBlock::introFrom($this->content);
+
+        if ($intro === null) {
+            return $this->renderRichContent('content');
+        }
+
+        // The renderer throws an exception for an empty document.
+        if (blank(strip_tags($intro))) {
+            return '';
+        }
+
+        return RichContentRenderer::make($intro)->toHtml();
     }
 
     /**
