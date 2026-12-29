@@ -96,4 +96,28 @@ class ArticleControllerTest extends TestCase
             ->assertOk()
             ->assertSee(__('site.articles_empty'));
     }
+
+    public function test_site_header_offers_login_to_guest_and_logout_to_user(): void
+    {
+        $user = User::factory()->create();
+
+        $this->get(route('articles.index'))
+            ->assertSee(route('filament.panel.auth.login'))
+            ->assertSee(route('filament.panel.auth.register'))
+            ->assertDontSee(route('logout'));
+
+        $this->actingAs($user)->get(route('articles.index'))
+            ->assertSee($user->full_name)
+            ->assertDontSee($user->email)
+            ->assertSee(route('logout'))
+            ->assertDontSee(route('filament.panel.auth.login'));
+    }
+
+    public function test_articles_navigation_item_is_current_on_list_and_article(): void
+    {
+        $article = Article::factory()->published()->create();
+
+        $this->get(route('articles.index'))->assertSee('aria-current="page"', false);
+        $this->get(route('articles.show', $article->alias))->assertSee('aria-current="page"', false);
+    }
 }

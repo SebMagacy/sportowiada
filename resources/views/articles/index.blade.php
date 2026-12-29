@@ -1,22 +1,22 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ __('articles.title') }} – Sportowiada</title>
-</head>
-<body>
-    <h1>{{ __('articles.title') }}</h1>
+<x-site-layout :title="__('articles.title')">
+    <h1 class="text-3xl font-semibold">{{ __('articles.title') }}</h1>
 
-    @forelse ($articles as $article)
-        <article>
-            <h2><a href="{{ route('articles.show', $article->alias) }}">{{ $article->title }}</a></h2>
-            {!! $article->renderIntro() !!}
-        </article>
-    @empty
-        <p>{{ __('site.articles_empty') }}</p>
-    @endforelse
+    <div class="my-6 grid gap-8">
+        @forelse ($articles as $article)
+            <article>
+                <h2 class="text-xl font-semibold wrap-break-word">
+                    <a href="{{ route('articles.show', $article->alias) }}"
+                        class="hover:underline">{{ $article->title }}</a>
+                </h2>
+
+                <div class="prose prose-invert mt-2 max-w-none wrap-break-word">
+                    {!! $article->renderIntro() !!}
+                </div>
+            </article>
+        @empty
+            <p>{{ __('site.articles_empty') }}</p>
+        @endforelse
+    </div>
 
     {{ $articles->links() }}
-</body>
-</html>
+</x-site-layout>

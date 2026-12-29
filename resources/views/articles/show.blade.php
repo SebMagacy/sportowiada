@@ -1,15 +1,9 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<x-site-layout :title="$article->title">
+    <article class="mx-auto max-w-3xl">
+        <h1 class="text-3xl font-semibold wrap-break-word">{{ $article->title }}</h1>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $article->title }} – Sportowiada</title>
-</head>
-
-<body>
-    <h1>{{ $article->title }}</h1>
-    {!! $article->renderRichContent('content') !!}
-</body>
-
-</html>
+        <div class="prose prose-invert mt-6 max-w-none wrap-break-word">
+            {!! $article->renderRichContent('content') !!}
+        </div>
+    </article>
+</x-site-layout>
