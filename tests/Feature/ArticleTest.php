@@ -81,6 +81,35 @@ class ArticleTest extends TestCase
         }
     }
 
+    public function test_site_shows_only_published_articles_in_site_language_or_all_languages(): void
+    {
+        $all = Article::factory()->published()->create(['language' => ContentLanguage::All]);
+        $polish = Article::factory()->published()->create(['language' => ContentLanguage::Pl]);
+        $english = Article::factory()->published()->create(['language' => ContentLanguage::En]);
+        Article::factory()->create(['language' => ContentLanguage::All]);
+
+        app()->setLocale('pl');
+        $this->assertEqualsCanonicalizing([$all->id, $polish->id], Article::query()->visibleOnSite()->pluck('id')->all());
+
+        app()->setLocale('en');
+        $this->assertEqualsCanonicalizing([$all->id, $english->id], Article::query()->visibleOnSite()->pluck('id')->all());
+    }
+
+    public function test_latest_articles_are_ordered_by_publication_or_creation_date_then_id(): void
+    {
+        $oldDraft = Article::factory()->create(['created_at' => '2027-01-01 09:00:00', 'publish_up' => null]);
+        $newest = Article::factory()->create(['created_at' => '2026-12-01 09:00:00', 'publish_up' => '2027-01-03 09:00:00']);
+        $sameDateLowerId = Article::factory()->create(['created_at' => '2027-01-02 09:00:00', 'publish_up' => null]);
+        $sameDateHigherId = Article::factory()->create(['created_at' => '2026-12-01 09:00:00', 'publish_up' => '2027-01-02 09:00:00']);
+
+        $this->assertSame(
+            [$newest->id, $sameDateHigherId->id, $sameDateLowerId->id, $oldDraft->id],
+            Article::query()->latestFirst()->pluck('id')->all(),
+        );
+        $this->assertSame('2027-01-03 09:00:00', $newest->publishedAt()->toDateTimeString());
+        $this->assertSame('2027-01-01 09:00:00', $oldDraft->publishedAt()->toDateTimeString());
+    }
+
     public function test_category_with_articles_cannot_be_deleted_in_database(): void
     {
         $category = Category::factory()->create();
@@ -102,6 +131,22 @@ class ArticleTest extends TestCase
         $this->assertSame('<p>Wstęp</p>', $split->introContent());
         $this->assertFalse($whole->hasReadMore());
         $this->assertSame('<p>Treść</p>', $whole->introContent());
+    }
+
+    public function test_rendered_content_is_sanitized_and_has_no_separator(): void
+    {
+        $article = Article::factory()->make([
+            'content' => '<p>Wstęp</p>'
+                .'<div data-type="customBlock" data-config="null" data-id="read_more"></div>'
+                .'<p>Reszta<script>alert(1)</script> <a href="javascript:alert(1)">odnośnik</a></p>',
+        ]);
+
+        $html = $article->renderRichContent('content');
+
+        $this->assertStringContainsString('<p>Wstęp</p><p>Reszta', $html);
+        $this->assertStringContainsString('odnośnik', $html);
+        $this->assertStringNotContainsString('<script', $html);
+        $this->assertStringNotContainsString('javascript:', $html);
     }
 
     public function test_article_without_images_has_no_full_image(): void

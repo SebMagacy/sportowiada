@@ -85,7 +85,6 @@ class ArticleResource extends Resource
                                 RichEditor::make('content')
                                     ->label(__('articles.fields.content'))
                                     ->required()
-                                    ->customBlocks([ReadMoreBlock::class])
                                     ->disableToolbarButtons(['attachFiles'])
                                     ->rules([
                                         fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {

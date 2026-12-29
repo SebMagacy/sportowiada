@@ -6,11 +6,13 @@ use App\Filament\Resources\Articles\ArticleResource;
 use App\Filament\Resources\Articles\Pages\CreateArticle;
 use App\Filament\Resources\Articles\Pages\EditArticle;
 use App\Filament\Resources\Articles\Pages\ListArticles;
+use App\Filament\RichContent\ReadMoreBlock;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\RichEditor;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -94,6 +96,17 @@ class FilamentArticleTest extends TestCase
             'separator only' => [self::SEPARATOR],
             'nested separator' => ['<blockquote><p>A</p>'.self::SEPARATOR.'</blockquote><p>B</p>'],
         ];
+    }
+
+    public function test_content_editor_offers_read_more_separator(): void
+    {
+        $this->actingAs($this->createPanelAdministrator());
+
+        Livewire::test(CreateArticle::class)
+            ->assertFormFieldExists(
+                'content',
+                fn (RichEditor $field): bool => $field->getCustomBlocks() === [ReadMoreBlock::class],
+            );
     }
 
     #[DataProvider('invalidContents')]
