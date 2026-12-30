@@ -5,6 +5,7 @@ namespace Tests\Feature\Http\Controllers;
 use App\Enums\ArticleStatus;
 use App\Enums\ContentLanguage;
 use App\Models\Article;
+use App\Models\Category;
 use App\Models\User;
 use Database\Seeders\EditorRoleSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -119,5 +120,37 @@ class ArticleControllerTest extends TestCase
 
         $this->get(route('articles.index'))->assertSee('aria-current="page"', false);
         $this->get(route('articles.show', $article->alias))->assertSee('aria-current="page"', false);
+    }
+
+    public function test_list_and_article_show_warsaw_date_category_and_author_without_private_data(): void
+    {
+        $this->travelTo('2027-01-11 12:00:00');
+        $author = User::factory()->create(['first_name' => 'Anna', 'last_name' => 'Autorska']);
+        $editor = User::factory()->create(['first_name' => 'Ewa', 'last_name' => 'Edytorska']);
+        $article = Article::factory()->published()->create([
+            'category_id' => Category::factory()->create(['name' => 'Piłka nożna']),
+            'publish_up' => '2027-01-10 23:30:00',
+            'created_by' => $author->id,
+            'updated_by' => $editor->id,
+        ]);
+
+        foreach ([route('articles.index'), route('articles.show', $article->alias)] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('11 stycznia 2027')
+                ->assertSee('Piłka nożna')
+                ->assertSee('Anna Autorska')
+                ->assertDontSee($author->email)
+                ->assertDontSee('Ewa Edytorska')
+                ->assertDontSee($editor->email);
+        }
+    }
+
+    public function test_article_without_author_is_shown_on_list_and_page(): void
+    {
+        $article = Article::factory()->published()->create(['created_by' => null]);
+
+        $this->get(route('articles.index'))->assertOk()->assertSee($article->title);
+        $this->get(route('articles.show', $article->alias))->assertOk()->assertSee($article->title);
     }
 }

@@ -8,7 +8,7 @@
                     <a href="{{ route('articles.show', $article->alias) }}"
                         class="hover:underline">{{ $article->title }}</a>
                 </h2>
-
+                <x-article-meta :article="$article" class="mt-1" />
                 <div class="prose prose-invert mt-2 max-w-none wrap-break-word">
                     {!! $article->renderIntro() !!}
                 </div>

@@ -21,6 +21,7 @@ class ArticleController extends Controller
     {
         $articles = Article::query()
             ->visibleOnSite()
+            ->with(['category', 'creator'])
             ->latestFirst()
             ->paginate(12);
 
