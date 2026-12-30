@@ -9,6 +9,8 @@ use App\Models\Category;
 use App\Models\User;
 use Database\Seeders\EditorRoleSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -152,5 +154,46 @@ class ArticleControllerTest extends TestCase
 
         $this->get(route('articles.index'))->assertOk()->assertSee($article->title);
         $this->get(route('articles.show', $article->alias))->assertOk()->assertSee($article->title);
+    }
+
+    public function test_article_shows_full_image_and_falls_back_to_intro_image(): void
+    {
+        Storage::fake('public');
+        $article = Article::factory()->published()->create([
+            'images' => [
+                'intro_alt' => 'Opis wprowadzenia',
+                'intro_caption' => 'Podpis wprowadzenia',
+                'full_alt' => 'Opis <pełny>',
+                'full_caption' => 'Podpis <pełny>',
+            ],
+        ]);
+        $intro = $article->addMedia(UploadedFile::fake()->image('intro.jpg'))->toMediaCollection('intro_image', 'public');
+        $full = $article->addMedia(UploadedFile::fake()->image('full.jpg'))->toMediaCollection('full_image', 'public');
+
+        $this->get(route('articles.show', $article->alias))
+            ->assertOk()
+            ->assertSee($full->getUrl())
+            ->assertSee('Opis <pełny>')
+            ->assertSee('Podpis <pełny>')
+            ->assertDontSee($intro->getUrl())
+            ->assertDontSee('Podpis wprowadzenia');
+
+        $full->delete();
+
+        $this->get(route('articles.show', $article->alias))
+            ->assertOk()
+            ->assertSee($intro->getUrl())
+            ->assertSee('Opis wprowadzenia')
+            ->assertSee('Podpis wprowadzenia')
+            ->assertDontSee('Podpis <pełny>');
+    }
+
+    public function test_article_without_images_has_no_figure(): void
+    {
+        $article = Article::factory()->published()->create();
+
+        $this->get(route('articles.show', $article->alias))
+            ->assertOk()
+            ->assertDontSee('<figure', false);
     }
 }
