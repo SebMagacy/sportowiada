@@ -8,4 +8,6 @@ return [
     'register' => 'Register',
     'logout' => 'Log out',
     'logged_in_as' => 'Logged in as :name',
+    'featured' => 'Featured',
+    'latest' => 'Latest',
 ];

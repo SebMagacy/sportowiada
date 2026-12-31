@@ -8,4 +8,6 @@ return [
     'register' => 'Zarejestruj się',
     'logout' => 'Wyloguj się',
     'logged_in_as' => 'Zalogowano jako :name',
+    'featured' => 'Wyróżnione',
+    'latest' => 'Najnowsze',
 ];

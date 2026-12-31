@@ -1,4 +1,4 @@
-@props(['article'])
+@props(['article', 'heading' => 'h2'])
 
 @php
     $image = $article->getFirstMedia('intro_image');
@@ -19,19 +19,19 @@
     @endif
 
     <div>
-        <h2 class="text-xl font-semibold wrap-break-word">
+        <{{ $heading }} class="text-xl font-semibold wrap-break-word">
             <a href="{{ route('articles.show', $article->alias) }}" class="hover:underline">{{ $article->title }}</a>
-        </h2>
-        <x-article-meta :article="$article" class="mt-1" />
-        @if (filled($intro))
-            <div class="prose prose-invert mt-2 max-w-none wrap-break-word">
-                {!! $intro !!}
-            </div>
-        @endif
-        @if ($article->hasReadMore())
-            <a href="{{ route('articles.show', $article->alias) }}"
-                class="mt-3 inline-block font-semibold underline underline-offset-4">{{ __('articles.read_more') }}<span
-                    class="sr-only">: {{ $article->title }}</span></a>
-        @endif
+            </{{ $heading }}>
+            <x-article-meta :article="$article" class="mt-1" />
+            @if (filled($intro))
+                <div class="prose prose-invert mt-2 max-w-none wrap-break-word">
+                    {!! $intro !!}
+                </div>
+            @endif
+            @if ($article->hasReadMore())
+                <a href="{{ route('articles.show', $article->alias) }}"
+                    class="mt-3 inline-block font-semibold underline underline-offset-4">{{ __('articles.read_more') }}<span
+                        class="sr-only">: {{ $article->title }}</span></a>
+            @endif
     </div>
 </article>

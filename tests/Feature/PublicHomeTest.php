@@ -47,4 +47,26 @@ class PublicHomeTest extends TestCase
         $this->assertCount(0, $response->viewData('featured'));
         $this->assertCount(0, $response->viewData('latest'));
     }
+
+    public function test_home_shows_only_sections_with_articles(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee(__('site.articles_empty'))
+            ->assertDontSee('<section', false);
+
+        $featured = Article::factory()->published()->featured()->create();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSeeInOrder([__('site.featured'), $featured->title])
+            ->assertDontSee(__('site.latest'))
+            ->assertDontSee(__('site.articles_empty'));
+
+        $latest = Article::factory()->published()->create();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSeeInOrder([__('site.featured'), $featured->title, __('site.latest'), $latest->title]);
+    }
 }
