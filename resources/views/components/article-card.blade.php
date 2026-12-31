@@ -3,6 +3,7 @@
 @php
     $image = $article->getFirstMedia('intro_image');
     $text = $image ? $article->imageText($image) : null;
+    $intro = $article->renderIntro();
 @endphp
 
 <article
@@ -22,8 +23,15 @@
             <a href="{{ route('articles.show', $article->alias) }}" class="hover:underline">{{ $article->title }}</a>
         </h2>
         <x-article-meta :article="$article" class="mt-1" />
-        <div class="prose prose-invert mt-2 max-w-none wrap-break-word">
-            {!! $article->renderIntro() !!}
-        </div>
+        @if (filled($intro))
+            <div class="prose prose-invert mt-2 max-w-none wrap-break-word">
+                {!! $intro !!}
+            </div>
+        @endif
+        @if ($article->hasReadMore())
+            <a href="{{ route('articles.show', $article->alias) }}"
+                class="mt-3 inline-block font-semibold underline underline-offset-4">{{ __('articles.read_more') }}<span
+                    class="sr-only">: {{ $article->title }}</span></a>
+        @endif
     </div>
 </article>

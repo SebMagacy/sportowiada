@@ -225,4 +225,32 @@ class ArticleControllerTest extends TestCase
             ->assertSee($article->title)
             ->assertDontSee('<figure', false);
     }
+
+    public function test_list_links_to_the_rest_only_for_article_with_separator(): void
+    {
+        $separator = '<div data-type="customBlock" data-config="null" data-id="read_more"></div>';
+        $article = Article::factory()->published()->create([
+            'content' => '<p>Wstęp</p>'.$separator.'<p>Dalsza część</p>',
+        ]);
+
+        $this->get(route('articles.index'))
+            ->assertOk()
+            ->assertSee('Wstęp')
+            ->assertSee(__('articles.read_more'))
+            ->assertDontSee('Dalsza część');
+
+        $article->update(['content' => $separator.'<p>Dalsza część</p>']);
+
+        $this->get(route('articles.index'))
+            ->assertOk()
+            ->assertSee(__('articles.read_more'))
+            ->assertDontSee('Dalsza część');
+
+        $article->update(['content' => '<p>Cała treść</p>']);
+
+        $this->get(route('articles.index'))
+            ->assertOk()
+            ->assertSee('Cała treść')
+            ->assertDontSee(__('articles.read_more'));
+    }
 }
