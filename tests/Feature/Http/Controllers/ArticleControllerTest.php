@@ -196,4 +196,33 @@ class ArticleControllerTest extends TestCase
             ->assertOk()
             ->assertDontSee('<figure', false);
     }
+
+    public function test_list_shows_only_intro_image_with_its_texts(): void
+    {
+        Storage::fake('public');
+        $article = Article::factory()->published()->create([
+            'images' => [
+                'intro_alt' => 'Opis <wprowadzenia>',
+                'intro_caption' => 'Podpis <wprowadzenia>',
+                'full_caption' => 'Podpis pełny',
+            ],
+        ]);
+        $intro = $article->addMedia(UploadedFile::fake()->image('intro.jpg'))->toMediaCollection('intro_image', 'public');
+        $full = $article->addMedia(UploadedFile::fake()->image('full.jpg'))->toMediaCollection('full_image', 'public');
+
+        $this->get(route('articles.index'))
+            ->assertOk()
+            ->assertSee($intro->getUrl())
+            ->assertSee('Opis <wprowadzenia>')
+            ->assertSee('Podpis <wprowadzenia>')
+            ->assertDontSee($full->getUrl())
+            ->assertDontSee('Podpis pełny');
+
+        $intro->delete();
+
+        $this->get(route('articles.index'))
+            ->assertOk()
+            ->assertSee($article->title)
+            ->assertDontSee('<figure', false);
+    }
 }
