@@ -253,4 +253,29 @@ class ArticleControllerTest extends TestCase
             ->assertSee('Cała treść')
             ->assertDontSee(__('articles.read_more'));
     }
+
+    public function test_changed_alias_replaces_the_old_address(): void
+    {
+        $article = Article::factory()->published()->create(['alias' => 'stary-alias']);
+        $this->get(route('articles.show', 'stary-alias'))->assertOk();
+
+        $article->update(['alias' => 'nowy-alias']);
+
+        $this->get(route('articles.show', 'stary-alias'))->assertNotFound();
+        $this->get(route('articles.show', 'nowy-alias'))->assertOk()->assertSee($article->title);
+    }
+
+    public function test_withdrawn_article_disappears_from_the_whole_site(): void
+    {
+        $article = Article::factory()->published()->create();
+        $this->get(route('home'))->assertSee($article->title);
+        $this->get(route('articles.index'))->assertSee($article->title);
+        $this->get(route('articles.show', $article->alias))->assertOk();
+
+        $article->update(['status' => ArticleStatus::Unpublished]);
+
+        $this->get(route('home'))->assertOk()->assertDontSee($article->title);
+        $this->get(route('articles.index'))->assertOk()->assertDontSee($article->title);
+        $this->get(route('articles.show', $article->alias))->assertNotFound();
+    }
 }

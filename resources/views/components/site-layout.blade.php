@@ -44,7 +44,8 @@
         </div>
     </header>
 
-    <main id="content" tabindex="-1" class="mx-auto max-w-6xl px-4 py-8 outline-none">
+    <main id="content" tabindex="-1"
+        class="mx-auto max-w-6xl px-4 py-8 outline-none **:focus-visible:rounded-sm **:focus-visible:outline-2 **:focus-visible:outline-offset-4 **:focus-visible:outline-amber-400">
         {{ $slot }}
     </main>
 </body>
