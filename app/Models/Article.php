@@ -10,6 +10,9 @@ use App\Models\Concerns\HasAuthors;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Database\Factories\ArticleFactory;
+use Filament\Forms\Components\RichEditor\Models\Concerns\InteractsWithRichContent;
+use Filament\Forms\Components\RichEditor\Models\Contracts\HasRichContent;
+use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,7 +24,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 #[Fillable(['category_id', 'title', 'alias', 'content', 'images', 'status', 'featured', 'publish_up', 'publish_down', 'language'])]
-class Article extends Model implements HasMedia
+class Article extends Model implements HasMedia, HasRichContent
 {
     use HasAuthors;
 
@@ -29,6 +32,7 @@ class Article extends Model implements HasMedia
     use HasFactory;
 
     use InteractsWithMedia;
+    use InteractsWithRichContent;
 
     /**
      * @var array<string, mixed>
@@ -64,6 +68,12 @@ class Article extends Model implements HasMedia
             ->singleFile();
     }
 
+    protected function setUpRichContent(): void
+    {
+        $this->registerRichContent('content')
+            ->customBlocks([ReadMoreBlock::class]);
+    }
+
     /**
      * @return BelongsTo<Category, $this>
      */
@@ -74,15 +84,27 @@ class Article extends Model implements HasMedia
 
     public function hasReadMore(): bool
     {
-        return ReadMoreBlock::countIn($this->content) > 0;
+        return ReadMoreBlock::introFrom($this->content) !== null;
     }
 
     /**
-     * Introduction for article lists: content before the separator, the whole content without one.
+     * Sanitized introduction for article lists: content before the separator,
+     * the whole content without one, an empty string when nothing precedes it.
      */
-    public function introContent(): string
+    public function renderIntro(): string
     {
-        return ReadMoreBlock::introFrom($this->content) ?? $this->content;
+        $intro = ReadMoreBlock::introFrom($this->content);
+
+        if ($intro === null) {
+            return $this->renderRichContent('content');
+        }
+
+        // The renderer throws an exception for an empty document.
+        if (blank(strip_tags($intro))) {
+            return '';
+        }
+
+        return RichContentRenderer::make($intro)->toHtml();
     }
 
     /**
@@ -132,6 +154,15 @@ class Article extends Model implements HasMedia
     }
 
     /**
+     * Date shown on the public site.
+     * Must stay consistent with latestFirst().
+     */
+    public function publishedAt(): CarbonInterface
+    {
+        return $this->publish_up ?? $this->created_at;
+    }
+
+    /**
      * Limits the query to articles in the given publication state.
      * The only SQL definition of the states; public visibility uses ArticlePublicationState::Published.
      *
@@ -163,5 +194,32 @@ class Article extends Model implements HasMedia
         } else {
             $query->where(fn (Builder $query): Builder => $query->whereNull('publish_down')->orWhere('publish_down', '>', $at));
         }
+    }
+
+    /**
+     * Limits the query to articles visible on the public site:
+     * currently published, in the site language or for all languages.
+     *
+     * @param  Builder<Article>  $query
+     */
+    #[Scope]
+    protected function visibleOnSite(Builder $query): void
+    {
+        $query
+            ->wherePublicationState(ArticlePublicationState::Published)
+            ->whereIn('language', [ContentLanguage::All, app()->getLocale()]);
+    }
+
+    /**
+     * Orders articles from the newest publishedAt() date, then from the highest ID.
+     *
+     * @param  Builder<Article>  $query
+     */
+    #[Scope]
+    protected function latestFirst(Builder $query): void
+    {
+        $query
+            ->orderByRaw('coalesce(publish_up, created_at) desc')
+            ->orderByDesc('id');
     }
 }

@@ -78,3 +78,4 @@ Aktualny stan projektu w skrócie: [baza wiedzy `.ai/knowledge/`](../.ai/knowled
 - [62. Wspólne pole aliasu w formularzach panelu — issue #100](62-wspolne-pole-aliasu.md)
 - [63. Artykuły i publikacja — issue #86](63-artykuly-i-publikacja.md)
 - [64. Zdjęcia artykułów — issue #103](64-zdjecia-artykulow.md)
+- [65. Witryna: strona główna i artykuły — issue #46](65-witryna-artykuly.md)
