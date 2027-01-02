@@ -4,7 +4,7 @@
 
 Publiczna strona główna, lista artykułów i strona artykułu. Zakres i zaakceptowany plan opisuje [#46](https://github.com/SebMagacy/sportowiada/issues/46). Artykuły i ich publikację opisuje [rozdział 63](63-artykuly-i-publikacja.md), zdjęcia [rozdział 64](64-zdjecia-artykulow.md).
 
-Stan: kroki 1–8 wykonane. Pozostały pełny zestaw testów, PHPStan po ostatnich zmianach i końcowe sprawdzenie ręczne.
+Stan: wszystkie kroki wykonane. Nie sprawdzono na fizycznym telefonie (#80).
 
 ## Decyzje
 
@@ -29,7 +29,7 @@ Stan: kroki 1–8 wykonane. Pozostały pełny zestaw testów, PHPStan po ostatni
 | 6 | Karta artykułu z „Czytaj więcej” | wykonany |
 | 7 | Strona główna | wykonany |
 | 8 | Testy zmiany aliasu i wycofania, fokus w treści | wykonany |
-| 9 | Pełny zestaw testów i końcowe sprawdzenie | do wykonania |
+| 9 | Pełny zestaw testów i końcowe sprawdzenie | wykonany |
 
 ## Model
 
@@ -63,6 +63,12 @@ Strona artykułu wybiera zdjęcie przez `fullImage()` i pokazuje je w całości.
 - **Testy automatyczne** (Sebastian, 2026-12-31): `ArticleControllerTest` i `PublicHomeTest`, 27 zaliczonych, Pint bez uwag. Wcześniej w ramach #46 przeszły też `ArticleTest`, `FilamentArticleTest`, `ReadMoreBlockTest`, `TranslationFilesTest`, `FilamentPanelLocaleTest` i `FilamentRegistrationTest`.
 - **Przeglądarka** (Sebastian, 2026-12-29–31): separator w edytorze, aktywna pozycja nawigacji, wylogowanie, „Przejdź do treści” i widoczny fokus, zdjęcie na stronie artykułu, wygląd listy, wyróżnione bez powtórzeń w najnowszych, strona główna przy 320 px bez przewijania w poziomie, 404 po wycofaniu publikacji.
 - **Debugbar** (Sebastian): jedno zapytanie o media na liście.
+- **Pełny zestaw testów** na GitHubie, uruchomienie [52989036626](https://github.com/SebMagacy/sportowiada/actions/runs/52989036626) na `f257b76`: 460 zaliczonych, 2 pominięte. Audyt struktury zaliczony. PHPStan bez błędów (Sebastian).
+- **Końcowe sprawdzenie w przeglądarce** (Sebastian, 2027-01-02):
+  - pełny przebieg: szkic niewidoczny i 404, publikacja, zmiana tytułu i aliasu (stary adres 404), wycofanie,
+  - lista i artykuł ze zdjęciem przy 320, 375 i 390 px bez przewijania w poziomie,
+  - „Przejdź do treści” z klawiatury pomija nawigację.
+- **Niesprawdzone:** fizyczny telefon (#80).
 
 ## Odłożone
 
